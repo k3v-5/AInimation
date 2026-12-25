@@ -8,11 +8,19 @@ export interface ProjectIdentityInput {
   resolution?: { width: number; height: number };
   fps?: number;
   language?: string;
-  captionConfig?: Record<string, any>;
-  audioConfig?: Record<string, any>;
+  captionConfig?: Record<string, unknown>;
+  audioConfig?: Record<string, unknown>;
   seed?: number;
   schemaVersion?: string;
   engineVersion?: string;
+}
+
+export interface CompiledIRSummaryLike {
+  id?: string;
+  duration?: number;
+  layers?: unknown[];
+  composition?: { layers?: unknown[] };
+  [key: string]: unknown;
 }
 
 export interface MCPProjectSnapshot {
@@ -21,7 +29,7 @@ export interface MCPProjectSnapshot {
   parentRevisionId?: string;
   operation: string;
   createdAt: string;
-  ir: any; // Instancia de CompiledProjectOutput / Composition
+  ir: CompiledIRSummaryLike; // Instancia de CompiledProjectOutput / Composition
   summary: {
     duration: number;
     width: number;
@@ -58,7 +66,7 @@ export class MCPProjectStore {
   /**
    * Genera un revisionId determinista e inmutable.
    */
-  public static computeRevisionId(parentRevisionId: string, operation: string, irData: any): string {
+  public static computeRevisionId(parentRevisionId: string, operation: string, irData: CompiledIRSummaryLike): string {
     const canonicalPayload = ExportManifestBuilder.canonicalize({
       parentRevisionId,
       operation,

@@ -28,9 +28,11 @@ from backend.mcp import (
     unified_mcp_server,
 )
 from backend.mcp.unified_registry import (
+    IGNORED_SCAN_DIRS,
     MonorepoIntegrityReport,
     MonorepoToolSearchResult,
     _confine_to_root,
+    _iter_clean_files,
 )
 
 MONOREPO_ROOT = Path(__file__).resolve().parents[2]
@@ -60,22 +62,21 @@ def test_zero_corrupt_or_blank_files_in_packages() -> None:
     assert PACKAGES_DIR.is_dir()
     corrupt_files = []
     scanned = 0
-    for item in PACKAGES_DIR.rglob("*"):
-        if item.is_file():
-            scanned += 1
-            if item.stat().st_size == 0:
+    for item in _iter_clean_files(PACKAGES_DIR):
+        scanned += 1
+        if item.stat().st_size == 0:
+            corrupt_files.append(str(item.relative_to(MONOREPO_ROOT)))
+            continue
+        with item.open("rb") as fh:
+            head = fh.read(4096)
+            if len(head.strip(b" \t\r\n\x00")) == 0 and len(fh.read().strip(b" \t\r\n\x00")) == 0:
                 corrupt_files.append(str(item.relative_to(MONOREPO_ROOT)))
-                continue
-            with item.open("rb") as fh:
-                head = fh.read(4096)
-                if len(head.strip(b" \t\r\n\x00")) == 0 and len(fh.read().strip(b" \t\r\n\x00")) == 0:
-                    corrupt_files.append(str(item.relative_to(MONOREPO_ROOT)))
     assert scanned > 6000, f"Expected >6000 migrated clean files, scanned {scanned}"
     assert corrupt_files == [], f"Detected blank/corrupt files: {corrupt_files[:20]}"
 
 
 def test_unified_registry_integrity_report() -> None:
-    """validate_monorepo_integrity must return 100% valid metrics across all 5 packages."""
+    """validate_monorepo_integrity must return 100% valid metrics across all 6 packages."""
     registry = get_unified_registry()
     assert isinstance(registry, UnifiedAnimationRegistry)
 
@@ -83,7 +84,7 @@ def test_unified_registry_integrity_report() -> None:
     assert isinstance(report, MonorepoIntegrityReport)
     assert report.is_valid is True, f"Integrity errors: {report.missing_paths}"
     assert report.total_subsystems == 6
-    assert report.total_mcp_tools == 166
+    assert report.total_mcp_tools == 174
     assert report.total_procedural_generators == 123
     assert report.corrupt_files_detected == 0
     assert report.missing_paths == []
@@ -125,17 +126,17 @@ def test_domain_filtered_search_and_lookup() -> None:
 
 
 def test_mcp_server_invocation_parity() -> None:
-    """Verify both default mcp_server contract (6 tools) and unified_mcp_server (8 tools)."""
+    """Verify both default mcp_server contract (6 tools) and unified_mcp_server (12 tools)."""
     assert len(mcp_server.list_tools()) == 6
     assert isinstance(unified_mcp_server, FastMCPServer)
-    assert len(unified_mcp_server.list_tools()) == 8
+    assert len(unified_mcp_server.list_tools()) == 12
 
     rep = unified_mcp_server.call_tool("list_monorepo_subsystems", include_details=True)
     assert isinstance(rep, MonorepoIntegrityReport)
     assert rep.is_valid is True
 
     direct_rep = list_monorepo_subsystems()
-    assert direct_rep.total_mcp_tools == rep.total_mcp_tools == 166
+    assert direct_rep.total_mcp_tools == rep.total_mcp_tools == 174
 
     search_res = unified_mcp_server.call_tool("search_monorepo_tools", query="viseme")
     assert isinstance(search_res, MonorepoToolSearchResult)
@@ -151,6 +152,7 @@ def test_ai_documentation_and_mcp_config_files() -> None:
         MONOREPO_ROOT / "mcp_servers.config.json",
         MONOREPO_ROOT / "docs" / "ARCHITECTURE.md",
         MONOREPO_ROOT / "docs" / "MCP_CATALOG.md",
+        MONOREPO_ROOT / "docs" / "TOOL_IMPROVEMENTS_AUDIT.md",
         MONOREPO_ROOT / "docs" / "WORKFLOW_RECIPES.md",
         PACKAGES_DIR / "INGESTION_MANIFEST.json",
     ]

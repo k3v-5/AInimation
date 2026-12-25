@@ -30,9 +30,18 @@ async function main() {
   await mcpServer.start();
 }
 
-// Ejecutar servidor si este archivo es el entrypoint directo
-if (process.argv[1] && process.argv[1].endsWith("index.js")) {
-  main().catch((error) => {
+// Ejecutar servidor si este archivo es el entrypoint directo (soporta compilado .js y ejecución directa tsx .ts)
+const entryArg = process.argv[1] ?? "";
+if (entryArg.endsWith("index.js") || entryArg.endsWith("index.ts")) {
+  const shutdown = (signal: string): void => {
+    console.error(`[after-effects-motion-engine] Received ${signal}. Shutting down cleanly...`);
+    process.exit(0);
+  };
+  process.on("SIGINT", () => shutdown("SIGINT"));
+  process.on("SIGTERM", () => shutdown("SIGTERM"));
+  process.stdin.on("end", () => shutdown("STDIN_END"));
+
+  main().catch((error: unknown) => {
     console.error("Fatal error starting Motion Engine MCP Server:", error);
     process.exit(1);
   });

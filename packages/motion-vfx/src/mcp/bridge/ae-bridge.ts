@@ -66,7 +66,7 @@ async function waitForBridgeResult(
   });
 }
 
-function writeCommandFile(command: string, args: Record<string, any> = {}): void {
+function writeCommandFile(command: string, args: Record<string, unknown> = {}): void {
   try {
     const commandFile = path.join(getAETempDir(), "ae_command.json");
     const commandData = {

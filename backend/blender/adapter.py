@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import time
@@ -16,6 +17,14 @@ from typing import List, Optional
 
 from backend.core.models import RenderResult, SceneBuildResult, SceneConfig
 from backend.engines.base import Base3DEngineAdapter
+
+
+def _sanitize_scene_stem(raw_name: str) -> str:
+    """Sanitize a level/scene name to prevent path traversal outside outputs/scenes/."""
+    leaf = raw_name.strip().replace("\\", "/").split("/")[-1]
+    cleaned = re.sub(r"[^A-Za-z0-9_-]", "_", leaf)
+    cleaned = re.sub(r"_+", "_", cleaned).strip("_-")
+    return cleaned or "UntitledScene"
 
 
 class BlenderAdapter(Base3DEngineAdapter):
@@ -86,12 +95,16 @@ class BlenderAdapter(Base3DEngineAdapter):
         """
         Build and save a .blend scene file incorporating the provided mesh, lighting, and camera.
         """
-        output_blend = Path(f"outputs/scenes/{scene_config.level_name}.blend").resolve()
-        output_blend.parent.mkdir(parents=True, exist_ok=True)
+        safe_name = _sanitize_scene_stem(scene_config.level_name)
+        scenes_dir = Path("outputs/scenes").resolve()
+        scenes_dir.mkdir(parents=True, exist_ok=True)
+        output_blend = (scenes_dir / f"{safe_name}.blend").resolve()
+        output_blend.relative_to(scenes_dir)
 
         render_script = self.scripts_dir / "studio_render.py"
         cmd: List[str] = [
             self.blender_bin,
+            "--factory-startup",
             "-b",
             "-P",
             str(render_script),
@@ -149,10 +162,13 @@ class BlenderAdapter(Base3DEngineAdapter):
         dest.parent.mkdir(parents=True, exist_ok=True)
 
         render_script = self.scripts_dir / "studio_render.py"
-        mesh_arg = scene_path if Path(scene_path).suffix.lower() in [".glb", ".gltf", ".obj"] else None
+        scene_suffix = Path(scene_path).suffix.lower()
+        mesh_arg = scene_path if scene_suffix in [".glb", ".gltf", ".obj"] else None
+        blend_arg = scene_path if scene_suffix == ".blend" and Path(scene_path).exists() else None
 
         cmd: List[str] = [
             self.blender_bin,
+            "--factory-startup",
             "-b",
             "-P",
             str(render_script),
@@ -167,7 +183,9 @@ class BlenderAdapter(Base3DEngineAdapter):
             "CYCLES",
         ]
 
-        if mesh_arg:
+        if blend_arg:
+            cmd.extend(["--blend", str(Path(blend_arg).resolve())])
+        elif mesh_arg:
             cmd.extend(["--mesh", str(Path(mesh_arg).resolve())])
 
         res = subprocess.run(

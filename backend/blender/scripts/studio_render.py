@@ -20,21 +20,29 @@ def setup_studio_scene(
     render_engine: str = "CYCLES",
     samples: int = 64,
     save_blend_path: str | None = None,
+    blend_path: str | None = None,
 ) -> None:
     import bpy
 
-    # 1. Clear existing objects in default scene
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+    # 1. Open existing .blend scene or start clean studio scene
+    opened_existing_blend = False
+    if blend_path and Path(blend_path).exists():
+        bpy.ops.wm.open_mainfile(filepath=str(Path(blend_path).resolve()))
+        opened_existing_blend = True
+    else:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
 
     # 2. Configure Render Engine & Output
     scene = bpy.context.scene
-    scene.render.engine = render_engine
-    if render_engine == "CYCLES":
+    if render_engine == "BLENDER_EEVEE_NEXT" and not hasattr(bpy.types, "RenderEngineEEVEENext"):
+        scene.render.engine = "BLENDER_EEVEE"
+    else:
+        scene.render.engine = render_engine
+    if scene.render.engine == "CYCLES":
         scene.cycles.samples = samples
         scene.cycles.use_denoising = True
-        # Use CPU if GPU device is not set or in test environment
         scene.cycles.device = "CPU"
-    elif render_engine == "BLENDER_EEVEE_NEXT":
+    elif hasattr(scene, "eevee") and hasattr(scene.eevee, "taa_render_samples"):
         scene.eevee.taa_render_samples = samples
 
     scene.render.resolution_x = resolution[0]
@@ -52,6 +60,15 @@ def setup_studio_scene(
         scene.render.image_settings.file_format = "FFMPEG"
         scene.render.ffmpeg.format = "MPEG4"
         scene.render.ffmpeg.codec = "H264"
+
+    if opened_existing_blend:
+        if save_blend_path:
+            blend_file = Path(save_blend_path).resolve()
+            blend_file.parent.mkdir(parents=True, exist_ok=True)
+            bpy.ops.wm.save_as_mainfile(filepath=str(blend_file))
+        bpy.ops.render.render(write_still=True)
+        print(f"[BLENDER_STUDIO_RENDER] Existing blend rendered successfully to: {out_file}")
+        return
 
     # 3. Import or generate target 3D Subject
     target_object = None
@@ -124,10 +141,11 @@ def main() -> None:
         args_list = []
 
     parser = argparse.ArgumentParser(description="Blender Studio Render CLI")
+    parser.add_argument("--blend", type=str, default=None, help="Optional existing .blend file to open and render")
     parser.add_argument("--mesh", type=str, default=None, help="Path to 3D mesh (.glb/.obj)")
     parser.add_argument("--output", type=str, required=True, help="Destination render output path")
     parser.add_argument("--resolution", type=str, default="1280x720", help="Resolution string (WxH)")
-    parser.add_argument("--engine", type=str, default="CYCLES", choices=["CYCLES", "BLENDER_EEVEE_NEXT"])
+    parser.add_argument("--engine", type=str, default="CYCLES", choices=["CYCLES", "BLENDER_EEVEE_NEXT", "BLENDER_EEVEE"])
     parser.add_argument("--samples", type=int, default=32, help="Render sampling quality")
     parser.add_argument("--save-blend", type=str, default=None, help="Optional .blend output path")
 
@@ -144,6 +162,7 @@ def main() -> None:
         render_engine=parsed.engine,
         samples=parsed.samples,
         save_blend_path=parsed.save_blend,
+        blend_path=parsed.blend,
     )
 
 

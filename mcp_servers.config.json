@@ -34,7 +34,7 @@
     "aoe-blender-mcp": {
       "command": "python",
       "args": [
-        "packages/asset-orchestration-engine/runner.py"
+        "packages/asset-orchestration-engine/mcp/server.py"
       ],
       "cwd": "E:\\Disco F\\Dev\\IANIMATION"
     }

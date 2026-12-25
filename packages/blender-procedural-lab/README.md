@@ -19,11 +19,19 @@ Colección de **123 generadores Python headless para Blender 5.2 LTS** (extraíd
 
 ---
 
-## Nota para Agentes de IA sobre Rutas de Salida
+## Runner Estandarizado CLI & Invocación MCP (`run_generator.py`)
 
-Varios scripts heredados de `Game/Art` utilizan rutas relativas o referencias hacia el workspace `Game` para depositar `.blend`/`.fbx` generados. Antes de invocar un generador desde este laboratorio:
-1. Verifica los argumentos o variables `OUT_DIR` / `PROJECT_ROOT` dentro del script con `read_file`.
-2. Ejecuta siempre en modo headless sin UI:
-   ```powershell
-   E:\Blender\blender.exe --factory-startup -b -P packages\blender-procedural-lab\generators\pbr_textures_and_benches\generar_material_test_bench_v5.py
-   ```
+El paquete incluye un runner seguro con confinamiento de rutas ([`run_generator.py`](run_generator.py)) conectado también a la herramienta MCP `execute_blender_generator` en `ianimation-3d`:
+
+```powershell
+# Listar los 123 scripts agrupados por categoría
+C:\Python314\python.exe packages\blender-procedural-lab\run_generator.py --list
+
+# Validar sintaxis y comando sin abrir Blender (dry-run)
+C:\Python314\python.exe packages\blender-procedural-lab\run_generator.py --script generar_material_test_bench_v5.py --dry-run
+
+# Ejecutar en modo headless con variables portables IANIMATION_OUT_DIR
+C:\Python314\python.exe packages\blender-procedural-lab\run_generator.py --script generar_material_test_bench_v5.py --output-dir outputs\blender_lab
+```
+
+> **Nota para Agentes de IA sobre Rutas de Salida**: Varios scripts heredados de `Game/Art` aún contienen rutas históricas de `Game` en sus bloques `__main__`. El runner inyecta `IANIMATION_MONOREPO_ROOT` e `IANIMATION_OUT_DIR` y siempre invoca Blender con `--factory-startup -b -P`.

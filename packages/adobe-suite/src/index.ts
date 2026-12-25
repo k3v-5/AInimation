@@ -18,15 +18,22 @@ const allTools = [
   ...pipelineTools
 ];
 
-const toolMap = new Map<string, (args: any) => Promise<any>>();
+type ToolResultPayload = {
+  content: Array<{ type: string; text: string }>;
+  isError?: boolean;
+};
+
+type ToolHandler = (args: Record<string, unknown>) => Promise<ToolResultPayload>;
+
+const toolMap = new Map<string, ToolHandler>();
 for (const t of allTools) {
-  toolMap.set(t.name, t.handler);
+  toolMap.set(t.name, t.handler as ToolHandler);
 }
 
 const server = new Server(
   {
     name: 'adobe-animation-mcp',
-    version: '2.0.0',
+    version: '4.2.0',
   },
   {
     capabilities: {
@@ -57,9 +64,10 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
   }
 
   try {
-    const result = await handler(args || {});
+    const result = await handler((args ?? {}) as Record<string, unknown>);
     return result;
-  } catch (err: any) {
+  } catch (err: unknown) {
+    const errMsg = err instanceof Error ? err.message : String(err);
     console.error(`[MCP Error in ${name}]:`, err);
     return {
       content: [{
@@ -67,7 +75,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         text: JSON.stringify({
           status: 'ERROR',
           tool: name,
-          error: err.message || String(err)
+          error: errMsg
         }, null, 2)
       }],
       isError: true

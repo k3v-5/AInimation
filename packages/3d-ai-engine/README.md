@@ -19,25 +19,35 @@ Paquete descriptor del núcleo Python + Tauri/React alojado en la raíz de este 
 
 ---
 
-## Herramientas MCP Expuestas (`ianimation-3d`)
+## Herramientas MCP Expuestas (`ianimation-3d` — 12 Tools en Gateway Unificado)
 
 1. `analyze_audio(audio_path, separate_stems=True, tempo_hint=None)` — Extrae BPM, grid de beats y stems.
-2. `image_to_3d(image_path, provider="auto", texture_resolution=1024, output_path=None)` — Convierte imagen 2D a malla 3D `.glb` texturizada PBR.
-3. `auto_rig(mesh_path, skeleton_type="ue5_mannequin", output_path=None, engine="auto")` — Vincula jerarquía esquelética anatómica.
+2. `image_to_3d(image_path, provider="auto", texture_resolution=1024, output_path=None)` — Convierte imagen 2D a malla 3D `.glb`/`.obj` texturizada PBR con enrutamiento multi-proveedor (`volumetric_relief`, `tripo_ai`, `fal_ai`, `hunyuan3d_2`, `trellis`, `procedural_cpu`).
+3. `auto_rig(mesh_path, skeleton_type="ue5_mannequin", output_path=None, engine="auto")` — Vincula jerarquía esquelética anatómica (`ue5_mannequin`, `mixamo` 21 huesos, `avian`, `canine`).
 4. `extract_mocap(video_path, target_fps=30, output_path=None)` — Extrae captura de movimiento 3D desde video.
-5. `build_ue5_scene(scene_config)` / `build_scene(scene_config, engine="ue5"|"blender")` — Ensambla escena con iluminación Lumen/estudio y cámara.
-6. `render_video(scene_path, output_path, fps=60, resolution="1920x1080", warmup_frames=15, anti_aliasing_samples=8, engine="auto")` — Renderizado final MP4/imagen vía UE5 MRQ o Blender.
-7. `list_monorepo_subsystems()` — Descubre en vivo los 5 paquetes del monorepo y su estado de integridad.
-8. `search_monorepo_tools(query, domain=None)` — Busca herramientas MCP y generadores entre todos los motores unificados.
+5. `build_ue5_scene(scene_config)` — Ensambla una Level Sequence en Unreal Engine 5 con iluminación Lumen y cámara.
+6. `build_scene(scene_config, engine="ue5"|"blender")` — Ensambla escena 3D en UE5 o Blender 5.2 LTS headless.
+7. `render_video(scene_path, output_path, fps=60, resolution="1920x1080", warmup_frames=15, anti_aliasing_samples=8, engine="auto")` — Renderizado final MP4/imagen vía UE5 MRQ o Blender (`--factory-startup`, soporta `.blend` existentes).
+8. `list_monorepo_subsystems(include_details=True)` — Descubre en vivo los 6 paquetes del monorepo y valida su integridad en disco.
+9. `search_monorepo_tools(query="", domain=None)` — Busca entre las **174 herramientas MCP** y **123 generadores** del monorepo.
+10. `describe_monorepo_tool(tool_name)` — Devuelve esquema, parámetros, runtime y comando de cualquier herramienta registrada.
+11. `check_environment_health()` — Diagnostica runtimes locales (`Python`, `Node`, `Blender 5.2`, `FFmpeg`) y puentes vivos (`UE5 :30010`, `Blender MCP :9876`).
+12. `execute_blender_generator(script_name, output_dir=None, extra_args=None, dry_run=False, timeout_seconds=300)` — Valida sintaxis o ejecuta de forma segura cualquiera de los 123 scripts en `packages/blender-procedural-lab/`.
 
 ---
 
 ## Comandos Rápidos
 
 ```powershell
-# Ejecutar servidor backend / FastAPI + MCP
-C:\Python314\python.exe -m backend.main
+# Arrancar servidor MCP JSON-RPC 2.0 sobre stdio (12 tools)
+C:\Python314\python.exe -m backend.main --mode stdio
 
-# Ejecutar pruebas de integridad visual y articulación 3D
-C:\Python314\python.exe -m pytest tests/backend/test_animation_visual_integrity.py tests/backend/test_modular_articulation.py tests/backend/test_fastmcp_server.py -v
+# Diagnóstico de salud de runtimes y puentes locales
+C:\Python314\python.exe -m backend.main --mode health
+
+# Volcar JSON Schemas de todas las herramientas
+C:\Python314\python.exe -m backend.main --mode schemas
+
+# Ejecutar pruebas de integridad visual, gateway unificado y articulación 3D
+C:\Python314\python.exe -m pytest tests/backend/test_unified_registry.py tests/backend/test_fastmcp_server.py tests/backend/test_animation_visual_integrity.py tests/backend/test_modular_articulation.py -v
 ```

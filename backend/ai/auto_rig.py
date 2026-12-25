@@ -8,11 +8,15 @@ Supports dual-engine auto-rigging:
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 from typing import List, Optional
 
 from backend.ai.base import BaseAIProvider, provider_registry
-from backend.core.models import AutoRigResult
+from backend.core.models import AutoRigResult, LogEvent
+from backend.core.telemetry import get_telemetry_bus
+
+logger = logging.getLogger("ianimation.ai.auto_rig")
 
 UE5_MANNEQUIN_BONES: List[str] = [
     "root",
@@ -36,6 +40,30 @@ UE5_MANNEQUIN_BONES: List[str] = [
     "thigh_r",
     "calf_r",
     "foot_r",
+]
+
+MIXAMO_DEFAULT_BONES: List[str] = [
+    "mixamorig:Hips",
+    "mixamorig:Spine",
+    "mixamorig:Spine1",
+    "mixamorig:Spine2",
+    "mixamorig:Neck",
+    "mixamorig:Head",
+    "mixamorig:LeftShoulder",
+    "mixamorig:LeftArm",
+    "mixamorig:LeftForeArm",
+    "mixamorig:LeftHand",
+    "mixamorig:RightShoulder",
+    "mixamorig:RightArm",
+    "mixamorig:RightForeArm",
+    "mixamorig:RightHand",
+    "mixamorig:LeftUpLeg",
+    "mixamorig:LeftLeg",
+    "mixamorig:LeftFoot",
+    "mixamorig:RightUpLeg",
+    "mixamorig:RightLeg",
+    "mixamorig:RightFoot",
+    "mixamorig:HeadTop_End",
 ]
 
 AVIAN_DEFAULT_BONES: List[str] = [
@@ -125,18 +153,24 @@ class AutoRigger(BaseAIProvider):
                             skeleton_type=skeleton_type,
                             success=True,
                         )
-            except Exception:
-                pass  # Fall through to standard procedural fallback
+            except Exception as exc:
+                msg = f"Blender auto-rigging unavailable ({exc}); falling back to canonical skeletal template."
+                logger.warning(msg)
+                get_telemetry_bus().emit_threadsafe(
+                    LogEvent(level="WARNING", source="auto_rig", message=msg)
+                )
 
         if not out_file.exists():
             from backend.ai.procedural import generate_standalone_glb
             generate_standalone_glb(out_file, mesh_name=f"{source.stem}_Rigged")
 
-        if skeleton_type in ["avian", "blender_avian"]:
+        if skel_lower in ["avian", "blender_avian", "bird", "raven"]:
             bones = AVIAN_DEFAULT_BONES
-        elif skeleton_type in ["canine", "blender_canine"]:
+        elif skel_lower in ["canine", "blender_canine", "quadruped"]:
             bones = CANINE_DEFAULT_BONES
-        elif skeleton_type == "ue5_mannequin":
+        elif skel_lower == "mixamo":
+            bones = MIXAMO_DEFAULT_BONES
+        elif skel_lower == "ue5_mannequin":
             bones = UE5_MANNEQUIN_BONES
         else:
             bones = ["root", "hips", "spine", "head"]

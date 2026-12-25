@@ -11,8 +11,9 @@ from __future__ import annotations
 
 from enum import StrEnum
 import json
+import os
 from pathlib import Path
-from typing import Dict, List, Literal, Optional, Tuple, Union
+from typing import Dict, List, Literal, Optional, Set, Tuple, Union
 
 from pydantic import Field
 
@@ -20,6 +21,17 @@ from backend.core.models import StrictBaseModel
 
 DEFAULT_MONOREPO_ROOT = Path(__file__).resolve().parents[2]
 MCPConfigPayload = Dict[str, Dict[str, Dict[str, Union[str, List[str]]]]]
+IGNORED_SCAN_DIRS: Set[str] = {
+    "__pycache__",
+    ".pytest_cache",
+    "node_modules",
+    ".git",
+    ".venv",
+    "venv",
+    "dist",
+    "build",
+    ".ruff_cache",
+}
 
 
 class SubsystemDomain(StrEnum):
@@ -87,6 +99,72 @@ class MonorepoToolSearchResult(StrictBaseModel):
     matches: List[MCPToolSummary] = Field(default_factory=list)
 
 
+class MCPToolDetail(StrictBaseModel):
+    """Full introspection record for a single tool across the unified monorepo."""
+
+    name: str = Field(..., min_length=1)
+    subsystem_id: str = Field(..., min_length=1)
+    subsystem_name: str = Field(..., min_length=1)
+    domain: SubsystemDomain
+    category: str = Field(..., min_length=1)
+    description: str = Field(..., min_length=1)
+    runtime: RuntimeKind
+    entrypoint: str = Field(..., min_length=1)
+    command: str = Field(..., min_length=1)
+    args: List[str] = Field(default_factory=list)
+    readme_path: str = Field(..., min_length=1)
+    parameters: List[str] = Field(default_factory=list)
+    required_parameters: List[str] = Field(default_factory=list)
+    schema_source: str = Field(default="registry")
+
+
+class RuntimeProbeStatus(StrictBaseModel):
+    """Health status for a single local runtime or external bridge."""
+
+    name: str
+    available: bool
+    detail: str
+    path_or_endpoint: str = ""
+
+
+class EnvironmentHealthReport(StrictBaseModel):
+    """Comprehensive diagnostic report for all monorepo runtimes and bridges."""
+
+    monorepo_valid: bool
+    total_subsystems: int
+    total_mcp_tools: int
+    total_procedural_generators: int
+    runtimes: List[RuntimeProbeStatus] = Field(default_factory=list)
+    bridges: List[RuntimeProbeStatus] = Field(default_factory=list)
+
+
+class BlenderGeneratorResult(StrictBaseModel):
+    """Structured output returned by ``execute_blender_generator``."""
+
+    status: str
+    script_name: str
+    script_path: str
+    output_dir: str
+    command: List[str] = Field(default_factory=list)
+    syntax_valid: bool = True
+    returncode: int = 0
+    stdout_tail: str = ""
+    stderr_tail: str = ""
+
+
+def _iter_clean_files(root_dir: Path) -> List[Path]:
+    """Fast recursive file iterator pruning cache/build/dependency directories."""
+    results: List[Path] = []
+    if not root_dir.is_dir():
+        return results
+    for dirpath, dirnames, filenames in os.walk(root_dir):
+        dirnames[:] = [d for d in dirnames if d not in IGNORED_SCAN_DIRS]
+        base = Path(dirpath)
+        for fn in filenames:
+            results.append(base / fn)
+    return results
+
+
 def _confine_to_root(root: Path, relative_path: str) -> Path:
     """Resolve ``relative_path`` and verify it stays strictly within ``root``."""
     resolved_root = root.resolve()
@@ -141,18 +219,22 @@ def _ianimation_3d_tools() -> List[MCPToolSummary]:
                 "3d-pipeline",
                 [
                     ("analyze_audio", "Extract musical BPM, rhythm onsets, and beat timestamps from audio."),
-                    ("image_to_3d", "Generate a 3D textured mesh (.glb) with PBR maps from a 2D image."),
-                    ("auto_rig", "Bind an anatomical skeletal hierarchy to a static 3D mesh."),
+                    ("image_to_3d", "Generate a 3D textured mesh (.glb/.obj) with PBR maps via selected AI or volumetric provider."),
+                    ("auto_rig", "Bind an anatomical skeletal hierarchy (UE5, Mixamo, Avian, Canine) to a static 3D mesh."),
                     ("extract_mocap", "Extract 3D skeletal motion capture animation from reference video."),
                     ("build_ue5_scene", "Assemble an Unreal Engine 5 Level Sequence with lighting and camera."),
-                    ("render_video", "Render final MP4 video or still via UE5 MRQ or headless Blender."),
+                    ("build_scene", "Assemble a 3D scene targeting either Unreal Engine 5 or headless Blender 5.2 LTS."),
+                    ("render_video", "Render final MP4 video or still via UE5 MRQ or headless Blender (--factory-startup)."),
                 ],
             ),
             (
                 "monorepo-discovery",
                 [
-                    ("list_monorepo_subsystems", "List all unified monorepo packages, paths, and integrity metrics."),
-                    ("search_monorepo_tools", "Search MCP tools and generators across all 5 animation engines."),
+                    ("list_monorepo_subsystems", "List all 6 unified monorepo packages, paths, and disk integrity metrics."),
+                    ("search_monorepo_tools", "Search MCP tools and generators across all 6 unified animation engines."),
+                    ("describe_monorepo_tool", "Return full schema, parameter list, runtime, and routing details for any monorepo tool."),
+                    ("check_environment_health", "Probe local runtimes (Python, Node, Blender 5.2, FFmpeg) and live UE5/Blender MCP bridges."),
+                    ("execute_blender_generator", "Safely validate or run any of the 123 procedural Blender scripts in packages/blender-procedural-lab/."),
                 ],
             ),
         ],
@@ -501,6 +583,15 @@ def _aoe_blender_mcp_tools() -> List[MCPToolSummary]:
                     ("download_sketchfab_model", "Download and import a glTF/Blender model from Sketchfab into the active scene."),
                 ],
             ),
+            (
+                "uaf-headless-worldgen",
+                [
+                    ("aoe_generate_macro_landscape", "Generate deterministic terrain with hydraulic/thermal erosion, climate weightmaps (.r8), and UE5 .r16 heightmap."),
+                    ("aoe_generate_wfc_level", "Solve a deterministic 2D Wave Function Collapse Sci-Fi interior level and export a UE5 level manifest JSON."),
+                    ("aoe_inspect_world_modules", "Inspect available Core AOE (F1-F80) and Universal Asset Factory (UAF-81.*) Python modules."),
+                    ("aoe_check_blender_bridge", "Probe TCP socket connectivity to the live Blender MCP addon (default localhost:9876)."),
+                ],
+            ),
         ],
     )
 
@@ -517,7 +608,7 @@ class UnifiedAnimationRegistry:
         target = _confine_to_root(self.root, rel_dir)
         if not target.exists():
             return 0
-        return sum(1 for p in target.rglob("*") if _is_non_blank_file(p))
+        return sum(1 for p in _iter_clean_files(target) if p.stat().st_size > 0)
 
     def _build_registry(self) -> None:
         defs: List[SubsystemDescriptor] = [
@@ -644,13 +735,13 @@ class UnifiedAnimationRegistry:
                 id="aoe-blender-mcp",
                 name="Asset Orchestration Engine (AOE) & Universal Asset Factory",
                 domain=SubsystemDomain.ASSET_ORCHESTRATION_ENGINE,
-                version="1.0.0",
+                version="1.1.0",
                 runtime="python",
                 root_dir="packages/asset-orchestration-engine",
-                entrypoint="packages/asset-orchestration-engine/mcp/blender/blender_mcp_addon.py",
+                entrypoint="packages/asset-orchestration-engine/mcp/server.py",
                 readme_path="packages/asset-orchestration-engine/README.md",
                 command="python",
-                args=["packages/asset-orchestration-engine/runner.py"],
+                args=["packages/asset-orchestration-engine/mcp/server.py"],
                 tool_count=len(_aoe_blender_mcp_tools()),
                 verified_files_count=self._count_verified_files("packages/asset-orchestration-engine"),
                 capabilities=[
@@ -662,6 +753,7 @@ class UnifiedAnimationRegistry:
                     "hunyuan3d-and-hyper3d-rodin",
                     "polyhaven-and-sketchfab-bridge",
                     "ue5-portable-asset-bundling",
+                    "mcp-jsonrpc-stdio-server",
                 ],
                 tools=_aoe_blender_mcp_tools(),
             ),
@@ -707,8 +799,72 @@ class UnifiedAnimationRegistry:
                     results.append(tool)
         return results
 
+    def get_tool_detail(self, tool_name: str) -> MCPToolDetail:
+        """Return enriched metadata and parameter introspection for any registered monorepo tool."""
+        q = tool_name.strip().lower()
+        if not q:
+            raise ValueError("tool_name must be a non-empty string.")
+
+        for sub in self._subsystems.values():
+            for tool in sub.tools:
+                if tool.name.lower() == q:
+                    params: List[str] = []
+                    required: List[str] = []
+                    schema_source = "registry"
+
+                    # Enrich live parameter lists from Python signatures or AOE JSON schemas
+                    if sub.id == "ianimation-3d":
+                        import inspect
+                        from backend.mcp import tools as mcp_tools_mod
+
+                        fn = getattr(mcp_tools_mod, tool.name, None)
+                        if callable(fn):
+                            sig = inspect.signature(fn)
+                            for pname, pval in sig.parameters.items():
+                                params.append(pname)
+                                if pval.default is inspect.Parameter.empty:
+                                    required.append(pname)
+                            schema_source = "python-inspect"
+                    elif sub.id == "aoe-blender-mcp":
+                        schema_file = _confine_to_root(
+                            self.root,
+                            f"packages/asset-orchestration-engine/mcp/blender/schemas/{tool.name}.json",
+                        )
+                        if schema_file.is_file():
+                            raw = json.loads(schema_file.read_text(encoding="utf-8"))
+                            pobj = raw.get("parameters", {})
+                            params = list(pobj.get("properties", {}).keys())
+                            required = list(pobj.get("required", []))
+                            schema_source = "aoe-json-schema"
+                        else:
+                            # Native offline AOE tools defined in mcp/server.py
+                            aoe_srv_path = _confine_to_root(
+                                self.root, "packages/asset-orchestration-engine/mcp/server.py"
+                            )
+                            if aoe_srv_path.is_file():
+                                schema_source = "aoe-native-mcp"
+
+                    return MCPToolDetail(
+                        name=tool.name,
+                        subsystem_id=sub.id,
+                        subsystem_name=sub.name,
+                        domain=sub.domain,
+                        category=tool.category,
+                        description=tool.description,
+                        runtime=sub.runtime,
+                        entrypoint=sub.entrypoint,
+                        command=sub.command,
+                        args=list(sub.args),
+                        readme_path=sub.readme_path,
+                        parameters=params,
+                        required_parameters=required,
+                        schema_source=schema_source,
+                    )
+
+        raise KeyError(f"Tool '{tool_name}' not found in UnifiedAnimationRegistry.")
+
     def validate_monorepo_integrity(self) -> MonorepoIntegrityReport:
-        """Verify all 5 packages exist on disk, entrypoints exist, and 0 blank/corrupt files reside in packages/."""
+        """Verify all 6 packages exist on disk, entrypoints exist, and 0 blank/corrupt files reside in packages/."""
         missing_paths: List[str] = []
         subsystems_status: Dict[str, bool] = {}
 
@@ -727,8 +883,8 @@ class UnifiedAnimationRegistry:
         packages_root = _confine_to_root(self.root, "packages")
         corrupt_files_detected = 0
         if packages_root.exists():
-            for p in packages_root.rglob("*"):
-                if p.is_file() and not _is_non_blank_file(p):
+            for p in _iter_clean_files(packages_root):
+                if not _is_non_blank_file(p):
                     corrupt_files_detected += 1
 
         total_mcp_tools = sum(

@@ -20,17 +20,26 @@ Motor industrial autónomo y determinista de **Orquestación de Activos 3D, Comp
 
 ---
 
-## 22 Herramientas MCP Verificadas (`aoe-blender-mcp`)
+## 26 Herramientas MCP Verificadas (`aoe-blender-mcp` — Servidor JSON-RPC 2.0 `mcp/server.py`)
 
 - **Escena y Viewport Live en Blender (5 tools)**: `execute_blender_code`, `get_scene_info`, `get_object_info`, `get_viewport_screenshot`, `set_texture`.
 - **Generación 3D Neural con Tencent Hunyuan3D (4 tools)**: `generate_hunyuan3d_model`, `get_hunyuan3d_status`, `poll_hunyuan_job_status`, `import_generated_asset_hunyuan`.
 - **Generación 3D Neural con Hyper3D Rodin (5 tools)**: `generate_hyper3d_model_via_text`, `generate_hyper3d_model_via_images`, `get_hyper3d_status`, `poll_rodin_job_status`, `import_generated_asset`.
 - **Catálogo PBR/HDRI PolyHaven (4 tools)**: `get_polyhaven_status`, `get_polyhaven_categories`, `search_polyhaven_assets`, `download_polyhaven_asset`.
 - **Repositorio 3D Sketchfab (4 tools)**: `get_sketchfab_status`, `search_sketchfab_models`, `get_sketchfab_model_preview`, `download_sketchfab_model`.
+- **Orquestación Headless Nativa AOE/UAF sin Blender GUI (4 tools)**: `aoe_generate_macro_landscape` (terreno `.r16` + erosión hidráulica/térmica + 5 weightmaps `.r8`), `aoe_generate_wfc_level` (nivel Sci-Fi WFC 2D + manifiesto UE5), `aoe_inspect_world_modules`, `aoe_check_blender_bridge`.
 
 ---
 
 ## Ejecución Rápida e Imports desde Python
+
+```powershell
+# Arrancar servidor MCP JSON-RPC 2.0 sobre stdio (26 tools)
+C:\Python314\python.exe packages\asset-orchestration-engine\mcp\server.py
+
+# Listar esquemas JSON de las 26 tools MCP
+C:\Python314\python.exe packages\asset-orchestration-engine\mcp\server.py --list-tools
+```
 
 Para importar tanto el núcleo `src.production_orchestration` como los módulos de la Universal Asset Factory (`src.uaf.landscape`, `src.uaf.level_design`, `src.uaf.universal_ai`, `src.uaf.macro_orchestrator`), añade la raíz del paquete y su subcarpeta `src/` al `PYTHONPATH`:
 
