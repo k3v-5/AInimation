@@ -3,8 +3,8 @@
 Verifies:
 1. All 5 unified subsystems exist under packages/ with non-empty READMEs.
 2. Zero corrupted/blank/null-filled files anywhere in packages/.
-3. UnifiedAnimationRegistry reports exact verified counts (5 subsystems,
-   144 MCP tools, 123 procedural Blender scripts).
+3. UnifiedAnimationRegistry reports exact verified counts (6 subsystems,
+   40 consolidated MCP tools, 83 canonical procedural Blender scripts).
 4. Cross-domain tool discovery and MCP invocation via unified_mcp_server.
 5. Master AI documentation (AGENTS.md, docs/*, mcp_servers.config.json) validity.
 6. Path-traversal boundary enforcement.
@@ -22,9 +22,8 @@ from backend.mcp import (
     SubsystemDomain,
     UnifiedAnimationRegistry,
     get_unified_registry,
-    list_monorepo_subsystems,
     mcp_server,
-    search_monorepo_tools,
+    monorepo_inspect,
     unified_mcp_server,
 )
 from backend.mcp.unified_registry import (
@@ -84,8 +83,8 @@ def test_unified_registry_integrity_report() -> None:
     assert isinstance(report, MonorepoIntegrityReport)
     assert report.is_valid is True, f"Integrity errors: {report.missing_paths}"
     assert report.total_subsystems == 6
-    assert report.total_mcp_tools == 174
-    assert report.total_procedural_generators == 123
+    assert report.total_mcp_tools == 40
+    assert report.total_procedural_generators == 83
     assert report.corrupt_files_detected == 0
     assert report.missing_paths == []
     assert all(report.subsystems_status.values())
@@ -106,7 +105,7 @@ def test_unified_registry_integrity_report() -> None:
 )
 def test_cross_domain_tool_search(query: str, expected_subsystem: str) -> None:
     """Keyword queries must resolve matching tools/generators in the expected subsystem."""
-    res = search_monorepo_tools(query=query)
+    res = monorepo_inspect(action="search", query=query)
     assert isinstance(res, MonorepoToolSearchResult)
     assert res.total_matches >= 1, f"No tools matched query '{query}'"
     subsystem_ids = {item.subsystem_id for item in res.matches}
@@ -114,33 +113,34 @@ def test_cross_domain_tool_search(query: str, expected_subsystem: str) -> None:
 
 
 def test_domain_filtered_search_and_lookup() -> None:
-    """Filtering by domain returns strictly tools belonging to that domain."""
+    """Filtering by domain returns strictly consolidated tools belonging to that domain."""
     registry = get_unified_registry()
     adobe_sub = registry.get_subsystem("adobe-animation-mcp")
     assert adobe_sub.domain == SubsystemDomain.ADOBE_2D_SUITE
-    assert adobe_sub.tool_count == 38
+    assert adobe_sub.tool_count == 8
 
     filtered = registry.search_tools(query="", domain="stick_2d_ik")
-    assert len(filtered) == 26
+    assert len(filtered) == 6
     assert all(item.domain == SubsystemDomain.STICK_2D_IK for item in filtered)
 
 
 def test_mcp_server_invocation_parity() -> None:
-    """Verify both default mcp_server contract (6 tools) and unified_mcp_server (12 tools)."""
-    assert len(mcp_server.list_tools()) == 6
-    assert isinstance(unified_mcp_server, FastMCPServer)
-    assert len(unified_mcp_server.list_tools()) == 12
+    """Verify consolidated single mcp_server contract (8 tools, unified_mcp_server alias identical)."""
+    assert isinstance(mcp_server, FastMCPServer)
+    assert unified_mcp_server is mcp_server
+    assert len(mcp_server.list_tools()) == 8
 
-    rep = unified_mcp_server.call_tool("list_monorepo_subsystems", include_details=True)
+    rep = mcp_server.call_tool("monorepo_inspect", action="subsystems", include_details=True)
     assert isinstance(rep, MonorepoIntegrityReport)
     assert rep.is_valid is True
 
-    direct_rep = list_monorepo_subsystems()
-    assert direct_rep.total_mcp_tools == rep.total_mcp_tools == 174
+    direct_rep = monorepo_inspect(action="subsystems")
+    assert isinstance(direct_rep, MonorepoIntegrityReport)
+    assert direct_rep.total_mcp_tools == rep.total_mcp_tools == 40
 
-    search_res = unified_mcp_server.call_tool("search_monorepo_tools", query="viseme")
+    search_res = mcp_server.call_tool("monorepo_inspect", action="search", query="viseme")
     assert isinstance(search_res, MonorepoToolSearchResult)
-    assert search_res.total_matches >= 4
+    assert search_res.total_matches >= 2
 
 
 def test_ai_documentation_and_mcp_config_files() -> None:

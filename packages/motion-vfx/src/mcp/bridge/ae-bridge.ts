@@ -2,7 +2,14 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
-import { z } from "zod";
+
+export type AEBridgeAction =
+  | "run_script"
+  | "get_results"
+  | "create_composition"
+  | "apply_effect"
+  | "list_presets"
+  | "set_audio_levels";
 
 function getAETempDir(): string {
   const homeDir = os.homedir();
@@ -30,7 +37,7 @@ function readResultsFromTempFile(): string {
       return content;
     }
     return JSON.stringify({ error: "No results file found. Please run a script in After Effects first." });
-  } catch (error) {
+  } catch (error: unknown) {
     return JSON.stringify({ error: `Failed to read results: ${String(error)}` });
   }
 }
@@ -51,13 +58,17 @@ async function waitForBridgeResult(
         if (content && content.length > 0 && content.length !== lastSize) {
           lastSize = content.length;
           try {
-            const parsed = JSON.parse(content);
+            const parsed = JSON.parse(content) as Record<string, unknown>;
             if (!expectedCommand || parsed._commandExecuted === expectedCommand) {
               return content;
             }
-          } catch {}
+          } catch {
+            // Wait until valid JSON is fully flushed by After Effects bridge
+          }
         }
-      } catch {}
+      } catch {
+        // Retry on transient read lock
+      }
     }
     await new Promise((r) => setTimeout(r, pollMs));
   }
@@ -67,32 +78,24 @@ async function waitForBridgeResult(
 }
 
 function writeCommandFile(command: string, args: Record<string, unknown> = {}): void {
-  try {
-    const commandFile = path.join(getAETempDir(), "ae_command.json");
-    const commandData = {
-      command,
-      args,
-      timestamp: new Date().toISOString(),
-      status: "pending",
-    };
-    fs.writeFileSync(commandFile, JSON.stringify(commandData, null, 2));
-  } catch (error) {
-    console.error("Error writing command file:", error);
-  }
+  const commandFile = path.join(getAETempDir(), "ae_command.json");
+  const commandData = {
+    command,
+    args,
+    timestamp: new Date().toISOString(),
+    status: "pending",
+  };
+  fs.writeFileSync(commandFile, JSON.stringify(commandData, null, 2));
 }
 
 function clearResultsFile(): void {
-  try {
-    const resultFile = path.join(getAETempDir(), "ae_mcp_result.json");
-    const resetData = {
-      status: "waiting",
-      message: "Waiting for new result from After Effects...",
-      timestamp: new Date().toISOString(),
-    };
-    fs.writeFileSync(resultFile, JSON.stringify(resetData, null, 2));
-  } catch (error) {
-    console.error("Error clearing results file:", error);
-  }
+  const resultFile = path.join(getAETempDir(), "ae_mcp_result.json");
+  const resetData = {
+    status: "waiting",
+    message: "Waiting for new result from After Effects...",
+    timestamp: new Date().toISOString(),
+  };
+  fs.writeFileSync(resultFile, JSON.stringify(resetData, null, 2));
 }
 
 function uniqueExistingDirs(pathsToCheck: string[]): string[] {
@@ -109,7 +112,9 @@ function uniqueExistingDirs(pathsToCheck: string[]): string[] {
           seen.add(normalized);
           result.push(normalized);
         }
-      } catch {}
+      } catch {
+        // Skip unreadable paths
+      }
     }
   }
 
@@ -134,17 +139,25 @@ function getDefaultPresetRoots(): string[] {
   return uniqueExistingDirs(roots);
 }
 
+interface PresetFileInfo {
+  path: string;
+  name: string;
+  directory: string;
+  size: number;
+  modifiedAt: string;
+}
+
 function collectPresetFiles(
   roots: string[],
   recursive: boolean,
   query?: string,
   maxResults: number = 500,
   maxDepth: number = 10
-): Array<{ path: string; name: string; directory: string; size: number; modifiedAt: string }> {
-  const results: Array<{ path: string; name: string; directory: string; size: number; modifiedAt: string }> = [];
+): PresetFileInfo[] {
+  const results: PresetFileInfo[] = [];
   const loweredQuery = query ? query.toLowerCase() : "";
 
-  function walk(currentDir: string, depth: number) {
+  function walk(currentDir: string, depth: number): void {
     if (results.length >= maxResults || depth > maxDepth) return;
     let entries: fs.Dirent[] = [];
     try {
@@ -161,7 +174,13 @@ function collectPresetFiles(
         continue;
       }
       if (!entry.isFile() || !entry.name.toLowerCase().endsWith(".ffx")) continue;
-      if (loweredQuery && !entry.name.toLowerCase().includes(loweredQuery) && !entryPath.toLowerCase().includes(loweredQuery)) continue;
+      if (
+        loweredQuery &&
+        !entry.name.toLowerCase().includes(loweredQuery) &&
+        !entryPath.toLowerCase().includes(loweredQuery)
+      ) {
+        continue;
+      }
 
       try {
         const stat = fs.statSync(entryPath);
@@ -172,7 +191,9 @@ function collectPresetFiles(
           size: stat.size,
           modifiedAt: stat.mtime.toISOString(),
         });
-      } catch {}
+      } catch {
+        // Skip unreadable preset entry
+      }
     }
   }
 
@@ -185,9 +206,9 @@ function collectPresetFiles(
 }
 
 /**
- * Registra los 30 comandos y recursos legado del After Effects Bridge panel (Fase 17 modularizada).
+ * Registers declarative MCP resources exposed by the live After Effects bridge.
  */
-export function registerLegacyAEBridge(server: McpServer): void {
+export function registerAEBridgeResources(server: McpServer): void {
   server.resource("compositions", "aftereffects://compositions", async (uri) => {
     clearResultsFile();
     writeCommandFile("listCompositions", {});
@@ -196,98 +217,74 @@ export function registerLegacyAEBridge(server: McpServer): void {
       contents: [{ uri: uri.href, mimeType: "application/json", text: result }],
     };
   });
+}
 
-  server.tool(
-    "run-script",
-    "Run a predefined bridge script in After Effects",
-    {
-      script: z.string().describe("Name of the predefined script to run"),
-      parameters: z.record(z.any()).optional().describe("Optional parameters"),
-    },
-    async ({ script, parameters = {} }) => {
+/**
+ * Unified dispatcher for the consolidated `ae_live_bridge` MCP tool.
+ */
+export async function handleAEBridgeAction(
+  action: AEBridgeAction,
+  payload: Record<string, unknown> = {}
+): Promise<Record<string, unknown>> {
+  switch (action) {
+    case "run_script": {
+      const script = typeof payload.script === "string" ? payload.script.trim() : "";
+      if (!script) {
+        throw new Error("payload.script is required for action='run_script'.");
+      }
+      const parameters =
+        payload.parameters && typeof payload.parameters === "object"
+          ? (payload.parameters as Record<string, unknown>)
+          : {};
       clearResultsFile();
       writeCommandFile(script, parameters);
-      return {
-        content: [{ type: "text", text: `Command '${script}' queued for execution in After Effects.` }],
-      };
+      return { status: "queued", command: script, message: `Command '${script}' queued for After Effects.` };
     }
-  );
 
-  server.tool("get-results", "Get results from the last script executed in After Effects", {}, async () => {
-    return { content: [{ type: "text", text: readResultsFromTempFile() }] };
-  });
-
-  server.tool(
-    "create-composition",
-    "Create a new composition in After Effects with specified parameters",
-    {
-      name: z.string(),
-      width: z.number().int().positive(),
-      height: z.number().int().positive(),
-      duration: z.number().positive().optional(),
-      frameRate: z.number().positive().optional(),
-    },
-    async (params) => {
-      writeCommandFile("createComposition", params);
-      return {
-        content: [{ type: "text", text: `Command to create composition '${params.name}' queued.` }],
-      };
+    case "get_results": {
+      const raw = readResultsFromTempFile();
+      try {
+        return JSON.parse(raw) as Record<string, unknown>;
+      } catch {
+        return { raw };
+      }
     }
-  );
 
-  server.tool(
-    "apply-effect",
-    "Apply an effect to a layer in After Effects",
-    {
-      compIndex: z.number().int().positive(),
-      layerIndex: z.number().int().positive(),
-      effect: z.string().optional(),
-      effectMatchName: z.string().optional(),
-      effectSettings: z.record(z.any()).optional(),
-    },
-    async (params) => {
-      writeCommandFile("applyEffect", params);
-      return {
-        content: [{ type: "text", text: `Command to apply effect to layer ${params.layerIndex} queued.` }],
-      };
+    case "create_composition": {
+      const name = typeof payload.name === "string" ? payload.name.trim() : "";
+      if (!name) {
+        throw new Error("payload.name is required for action='create_composition'.");
+      }
+      writeCommandFile("createComposition", payload);
+      return { status: "queued", command: "createComposition", name };
     }
-  );
 
-  server.tool(
-    "list-presets",
-    "List available After Effects .ffx presets",
-    {
-      presetRoots: z.array(z.string()).optional(),
-      recursive: z.boolean().optional(),
-      maxResults: z.number().int().positive().optional(),
-    },
-    async (parameters) => {
-      const roots = uniqueExistingDirs(
-        parameters.presetRoots && parameters.presetRoots.length > 0
-          ? parameters.presetRoots
-          : getDefaultPresetRoots()
-      );
-      const presets = collectPresetFiles(roots, parameters.recursive ?? true, undefined, parameters.maxResults ?? 500);
-      return {
-        content: [{ type: "text", text: JSON.stringify({ status: "success", count: presets.length, presets }, null, 2) }],
-      };
+    case "apply_effect": {
+      writeCommandFile("applyEffect", payload);
+      return { status: "queued", command: "applyEffect", layerIndex: payload.layerIndex ?? null };
     }
-  );
 
-  server.tool(
-    "set-audio-levels",
-    "Set the audio levels (in dB) for an audio or AV layer",
-    {
-      compIndex: z.number().int().positive(),
-      layerIndex: z.number().int().positive(),
-      level: z.number().optional(),
-      timeInSeconds: z.number().optional(),
-    },
-    async (parameters) => {
+    case "list_presets": {
+      const presetRoots = Array.isArray(payload.presetRoots)
+        ? payload.presetRoots.filter((r): r is string => typeof r === "string")
+        : [];
+      const roots = uniqueExistingDirs(presetRoots.length > 0 ? presetRoots : getDefaultPresetRoots());
+      const recursive = typeof payload.recursive === "boolean" ? payload.recursive : true;
+      const query = typeof payload.query === "string" ? payload.query : undefined;
+      const maxResults = typeof payload.maxResults === "number" ? Math.max(1, Math.floor(payload.maxResults)) : 500;
+      const presets = collectPresetFiles(roots, recursive, query, maxResults);
+      return { status: "success", count: presets.length, presets };
+    }
+
+    case "set_audio_levels": {
       clearResultsFile();
-      writeCommandFile("setLayerAudioLevels", parameters);
-      const result = await waitForBridgeResult("setLayerAudioLevels", 7000, 250);
-      return { content: [{ type: "text", text: result }] };
+      writeCommandFile("setLayerAudioLevels", payload);
+      const raw = await waitForBridgeResult("setLayerAudioLevels", 7000, 250);
+      try {
+        return JSON.parse(raw) as Record<string, unknown>;
+      } catch {
+        return { raw };
+      }
     }
-  );
+  }
 }

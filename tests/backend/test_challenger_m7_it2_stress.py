@@ -336,7 +336,7 @@ class TestFastMCPServerStress:
             ("image_to_3d", {"image_path": str(img_path), "output_path": str(tmp_path / "out_mesh.glb")}),
             ("auto_rig", {"mesh_path": str(glb_path), "output_path": str(tmp_path / "out_rig.glb")}),
             ("extract_mocap", {"video_path": str(mp4_path), "target_fps": 30, "output_path": str(tmp_path / "out_mocap.glb")}),
-            ("build_ue5_scene", {"scene_config": {"mesh_path": str(glb_path), "level_name": "ConcurrentLvl"}}),
+            ("build_scene", {"scene_config": {"mesh_path": str(glb_path), "level_name": "ConcurrentLvl"}, "engine": "ue5"}),
             ("render_video", {"scene_path": "/Game/Seq/Test", "output_path": str(tmp_path / "out_render.mp4"), "fps": 60}),
         ] * 2  # 12 concurrent tool calls
 

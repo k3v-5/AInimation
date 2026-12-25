@@ -1,6 +1,6 @@
 # Arquitectura Unificada del Monorepo `IANIMATION`
 
-> **Versión del Monorepo**: 1.2.0 Estandarizado · **Subsistemas**: 6 dominios desacoplados · **Herramientas MCP**: 174 (5 servidores MCP JSON-RPC 2.0 stdio) · **Generadores Procedurales Blender**: 123.
+> **Versión del Monorepo**: 2.0.0 Consolidado · **Subsistemas**: 6 dominios desacoplados · **Herramientas MCP**: 40 consolidadas (5 servidores MCP JSON-RPC 2.0 stdio, cero `--legacy-tools`) · **Scripts Canónicos Blender**: 83 (`40` borradores obsoletos archivados en `archive/`).
 
 ---
 
@@ -18,12 +18,12 @@ flowchart TB
     GUI -->|"IPC / WebSocket / Telemetry"| P1
 
     subgraph PACKAGES["6 Subsistemas Especializados"]
-        P1["1. ianimation-3d\nbackend/ + packages/3d-ai-engine/\n12 Tools MCP"]
-        P2["2. adobe-animation-mcp\npackages/adobe-suite/\n38 Tools MCP"]
-        P3["3. after-effects-motion-engine\npackages/motion-vfx/\n72 Tools MCP"]
-        P4["4. stykanimate-mcp\npackages/stick-animator/\n26 Tools MCP"]
-        P5["5. blender-procedural-lab\npackages/blender-procedural-lab/\n123 Scripts Blender 5.2"]
-        P6["6. aoe-blender-mcp\npackages/asset-orchestration-engine/\n26 Tools MCP + UAF"]
+        P1["1. ianimation-3d\nbackend/ + packages/3d-ai-engine/\n8 Tools MCP"]
+        P2["2. adobe-animation-mcp\npackages/adobe-suite/\n8 Tools MCP"]
+        P3["3. after-effects-motion-engine\npackages/motion-vfx/\n12 Tools MCP"]
+        P4["4. stykanimate-mcp\npackages/stick-animator/\n6 Tools MCP"]
+        P5["5. blender-procedural-lab\npackages/blender-procedural-lab/\n83 Scripts Canónicos Blender 5.2"]
+        P6["6. aoe-blender-mcp\npackages/asset-orchestration-engine/\n6 Tools MCP + UAF"]
     end
 
     REG --> P1

@@ -20,8 +20,8 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from backend.mcp.server import FastMCPServer, mcp_server, unified_mcp_server
-from backend.mcp.tools import check_environment_health
+from backend.mcp.server import FastMCPServer, mcp_server
+from backend.mcp.tools import monorepo_inspect
 
 # CRITICAL MCP SPEC: Never log plain text to stdout in stdio transport mode.
 logging.basicConfig(
@@ -32,7 +32,7 @@ logging.basicConfig(
 logger = logging.getLogger("ianimation.main")
 
 PROTOCOL_VERSION = "2024-11-05"
-SERVER_VERSION = "1.1.0"
+SERVER_VERSION = "2.0.0"
 
 JSONScalar = Union[str, int, float, bool, None]
 JSONValue = Union[JSONScalar, List["JSONValue"], Dict[str, "JSONValue"]]
@@ -180,20 +180,15 @@ def run_pipeline_verification() -> int:
 
 def main() -> int:
     """CLI entry point parsing modes: stdio, list-tools, schemas, health, or verify."""
-    parser = argparse.ArgumentParser(description="IANIMATION 3D AI Orchestrator & Unified MCP Gateway")
+    parser = argparse.ArgumentParser(description="IANIMATION 3D AI Orchestrator & Consolidated MCP Gateway (8 Tools)")
     parser.add_argument(
         "--mode",
         choices=["stdio", "verify", "list-tools", "schemas", "health"],
         default="stdio",
         help="Execution mode (stdio for MCP JSON-RPC 2.0, schemas for JSON Schema dump, health for runtime diagnostics).",
     )
-    parser.add_argument(
-        "--legacy-6",
-        action="store_true",
-        help="Expose only the minimal 6-tool core server instead of the 12-tool unified gateway.",
-    )
     args = parser.parse_args()
-    active_server = mcp_server if args.legacy_6 else unified_mcp_server
+    active_server = mcp_server
 
     if args.mode == "list-tools":
         print(
@@ -220,9 +215,9 @@ def main() -> int:
         )
         return 0
     if args.mode == "health":
-        report = check_environment_health()
+        report = monorepo_inspect(action="health")
         print(report.model_dump_json(indent=2))
-        return 0 if report.monorepo_valid else 1
+        return 0 if getattr(report, "monorepo_valid", False) else 1
     if args.mode == "verify":
         return run_pipeline_verification()
 

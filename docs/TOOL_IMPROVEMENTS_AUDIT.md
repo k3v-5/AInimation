@@ -1,6 +1,22 @@
-# Auditoría Integral, Estandarización y Mejoras de Herramientas (`TOOL_IMPROVEMENTS_AUDIT.md`)
+# Auditoría Integral, Consolidación v2 y Mejoras de Herramientas (`TOOL_IMPROVEMENTS_AUDIT.md`)
 
-> **Alcance**: Auditoría de código fuente en los **6 subsistemas**, **5 servidores MCP stdio** (**174 herramientas MCP**) y **123 scripts procedurales Blender 5.2 LTS** del monorepo `IANIMATION`.
+> **Alcance**: Auditoría y consolidación arquitectónica v2 sobre los **6 subsistemas**, **5 servidores MCP JSON-RPC 2.0 stdio** (**40 herramientas MCP consolidadas** — reducidas en **−77%** desde 174 tools fragmentadas, sin flags `--legacy-tools`) y **83 scripts canónicos Blender 5.2 LTS** (`40` iteraciones obsoletas archivadas en `archive/`).
+
+---
+
+## 0. Consolidación Arquitectónica v2 (`174 → 40` Tools MCP · Cero `--legacy-tools`)
+
+Para maximizar la precisión de selección de herramientas en agentes IA, eliminar ~75% de ruido de tokens en contexto y erradicar solapamientos entre motores, se consolidaron todos los servidores bajo un patrón estricto **Action/Resource Facade v2** sin exponer herramientas heredadas:
+
+| Servidor MCP / Subsistema | Antes | Ahora (v2) | Reducción | Mejoras Clave de Robustez |
+| :--- | :---: | :---: | :---: | :--- |
+| **`ianimation-3d`** | 12 | **8** | −33% | Retirado alias redundante `build_ue5_scene` (absorbido por `build_scene(engine="ue5"\|"blender")`) y flag `--legacy-6`; 4 tools de descubrimiento unificadas en `monorepo_inspect(action=...)`; `execute_blender_generator` ahora soporta `action="list"\|"dry_run"\|"run"`; reflexión automática de `Literal` a JSON Schema `enum`. |
+| **`adobe-animation-mcp`** | 38 | **8** | −79% | Eliminados los 5 duplicados `blender_*`; unificados builders de puppet (`adobe_puppet_build`), auditoría/reparación (`adobe_puppet_doctor`), TTS estándar/expresivo (`adobe_voice_lipsync`), Illustrator (`adobe_illustrator`), staging 2.5D (`adobe_25d_stage`) y pipelines (`adobe_pipeline_produce`) en `src/tools/consolidatedTools.ts` con 0 `: any`. |
+| **`after-effects-motion-engine`** | 72 | **12** | −83% | Eliminados 33 wrappers atómicos fragmentados y el puente legacy separado; consolidados en 12 tools Zero-Any (`ae_project`, `ae_video_orchestrate`, `ae_live_bridge`, `ae_social_clips`, `ae_vlog_pipeline`, `ae_dataviz`, `ae_editorial_qa`, `ae_compositing`, `ae_vfx_optics_temporal`, `ae_vfx_film_rhythm_type`, `ae_vfx_camera_photonics`, `ae_vfx_mixed_kinetics`) despachando a todos los handlers subyacentes. |
+| **`stykanimate-mcp`** | 26 | **6** | −77% | Agrupado por recurso (`styk_capabilities`, `styk_project`, `styk_figure`, `styk_pose`, `styk_layer_style`, `styk_timeline`) manteniendo validación estricta `zod/v4` contra el esquema interno de cada acción. |
+| **`aoe-blender-mcp`** | 26 | **6** | −77% | Unificadas 22 tools live + 4 offline en `blender_live`, `blender_ai_3d_gen` (con operación atómica nueva `generate_and_import` con auto-polling integrado), `blender_asset_library`, `aoe_generate_terrain`, `aoe_generate_wfc_level` y `aoe_inspect_modules`. |
+| **`blender-procedural-lab`** | 123 scripts | **83 canónicos** | −33% | 40 borradores/versiones antiguas (`v1..v10`, `test_*.py`) archivados en `packages/blender-procedural-lab/archive/` sin pérdida de historial. |
+| **TOTAL MCP** | **174** | **40** | **−77%** | **Superficie limpia, determinista, 100% tipada y sin flags legacy.** |
 
 ---
 

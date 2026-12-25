@@ -8,7 +8,7 @@ import { McpRegistry } from "./registry.js";
 export class MotionEngineMcpServer {
   private server: McpServer;
 
-  constructor(name = "MotionEngineServer", version = "1.7.0") {
+  constructor(name = "after-effects-motion-engine", version = "2.0.0") {
     this.server = new McpServer({ name, version });
     McpRegistry.registerAll(this.server);
   }

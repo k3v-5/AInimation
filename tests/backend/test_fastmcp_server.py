@@ -107,8 +107,8 @@ def _create_minimal_glb(target_path: Path) -> Path:
 
 def test_fastmcp_server_default_init() -> None:
     server = FastMCPServer()
-    assert server.server_name == "ianimation-orchestrator"
-    assert len(server.tools) == 6
+    assert server.server_name == "ianimation-3d"
+    assert len(server.tools) == 8
 
 
 def test_fastmcp_server_custom_name() -> None:
@@ -124,8 +124,10 @@ def test_fastmcp_server_default_tool_inventory() -> None:
         "image_to_3d",
         "auto_rig",
         "extract_mocap",
-        "build_ue5_scene",
+        "build_scene",
         "render_video",
+        "execute_blender_generator",
+        "monorepo_inspect",
     }
     assert set(tools) == expected_tools
 
@@ -221,7 +223,7 @@ def test_call_tool_extract_mocap(tmp_path: Path) -> None:
     assert Path(result.animation_path).exists()
 
 
-def test_call_tool_build_ue5_scene_with_model(tmp_path: Path) -> None:
+def test_call_tool_build_scene_with_model(tmp_path: Path) -> None:
     server = FastMCPServer()
     mesh_file = tmp_path / "stage_char.glb"
     _create_minimal_glb(mesh_file)
@@ -231,14 +233,14 @@ def test_call_tool_build_ue5_scene_with_model(tmp_path: Path) -> None:
         level_name="TestMcpStage",
         lighting_preset="cyberpunk_neon",
     )
-    result = server.call_tool("build_ue5_scene", scene_config=config)
+    result = server.call_tool("build_scene", scene_config=config, engine="ue5")
     assert isinstance(result, SceneBuildResult)
     assert result.success is True
     assert len(result.actor_ids) > 0
     assert "LS_TestMcpStage" in result.scene_path
 
 
-def test_call_tool_build_ue5_scene_with_dict(tmp_path: Path) -> None:
+def test_call_tool_build_scene_with_dict(tmp_path: Path) -> None:
     server = FastMCPServer()
     mesh_file = tmp_path / "dict_char.glb"
     _create_minimal_glb(mesh_file)
@@ -248,7 +250,7 @@ def test_call_tool_build_ue5_scene_with_dict(tmp_path: Path) -> None:
         "level_name": "DictStage",
         "lighting_preset": "studio_3point",
     }
-    result = server.call_tool("build_ue5_scene", scene_config=config_dict)
+    result = server.call_tool("build_scene", scene_config=config_dict, engine="ue5")
     assert isinstance(result, SceneBuildResult)
     assert result.success is True
     assert "LS_DictStage" in result.scene_path
@@ -320,6 +322,8 @@ def test_tool_signatures_and_docstrings() -> None:
 
 def test_global_singleton_mcp_server() -> None:
     assert isinstance(mcp_server, FastMCPServer)
-    assert len(mcp_server.tools) == 6
+    assert len(mcp_server.tools) == 8
     assert "analyze_audio" in mcp_server.tools
+    assert "build_scene" in mcp_server.tools
+    assert "monorepo_inspect" in mcp_server.tools
     assert "render_video" in mcp_server.tools

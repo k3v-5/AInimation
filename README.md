@@ -1,10 +1,10 @@
 # IANIMATION — Monorepo Maestro Unificado de Animación 3D/2D, Render, Mundos Procedurales y VFX para IA
 
-> **Manual para Agentes de IA**: [`AGENTS.md`](AGENTS.md) · **Arquitectura**: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · **Catálogo Completo (174 Tools MCP + 123 Scripts Blender)**: [`docs/MCP_CATALOG.md`](docs/MCP_CATALOG.md) · **Auditoría y Mejoras**: [`docs/TOOL_IMPROVEMENTS_AUDIT.md`](docs/TOOL_IMPROVEMENTS_AUDIT.md) · **Recetas Multi-Motor**: [`docs/WORKFLOW_RECIPES.md`](docs/WORKFLOW_RECIPES.md) · **Configuración MCP**: [`mcp_servers.config.json`](mcp_servers.config.json)
+> **Manual para Agentes de IA**: [`AGENTS.md`](AGENTS.md) · **Arquitectura**: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · **Catálogo Completo (40 Tools MCP Consolidadas + 83 Scripts Canónicos Blender)**: [`docs/MCP_CATALOG.md`](docs/MCP_CATALOG.md) · **Auditoría y Mejoras**: [`docs/TOOL_IMPROVEMENTS_AUDIT.md`](docs/TOOL_IMPROVEMENTS_AUDIT.md) · **Recetas Multi-Motor**: [`docs/WORKFLOW_RECIPES.md`](docs/WORKFLOW_RECIPES.md) · **Configuración MCP**: [`mcp_servers.config.json`](mcp_servers.config.json)
 
 **`IANIMATION`** es una plataforma unificada de producción audiovisual, animación 3D/2D, generación de mundos procedurales y post-producción VFX diseñada bajo **Clean Architecture + SOLID** para ser operada tanto por ingenieros humanos como de forma autónoma por agentes de IA (Antigravity, Claude Code, Cursor, Gemini CLI) mediante **Model Context Protocol (MCP JSON-RPC 2.0 sobre stdio)**.
 
-Consolida **6 subsistemas especializados** en un solo repositorio estandarizado (`6,217+` archivos validados con **0 archivos corruptos**), conectando **5 servidores MCP ejecutables (`174 herramientas MCP`)** y **123 generadores/exportadores procedurales para Blender 5.2 LTS**.
+Consolida **6 subsistemas especializados** en un solo repositorio estandarizado (`6,217+` archivos validados con **0 archivos corruptos**), conectando **5 servidores MCP ejecutables con 40 herramientas MCP consolidadas de alto nivel** (reducidas en **−77%** desde 174 tools fragmentadas, sin flags `--legacy-tools` y conservando el 100% de las capacidades mediante esquemas estrictos `action`/`mode`/`provider`) y **83 generadores/exportadores canónicos para Blender 5.2 LTS** (`40` borradores obsoletos archivados en `archive/`).
 
 ![Showcase 6 Motores — Cross-Dimension Rescue](outputs/showcase_monorepo/showcase_4acts_contact_sheet.png)
 
@@ -14,12 +14,12 @@ Consolida **6 subsistemas especializados** en un solo repositorio estandarizado 
 
 | # | Subsistema (`packages/`) | ID MCP / Motor | Runtime | Capacidad Principal | Herramientas / Scripts | Documentación |
 | :---: | :--- | :--- | :--- | :--- | :---: | :--- |
-| **1** | [`packages/3d-ai-engine/`](packages/3d-ai-engine/) *(enlace a [`backend/`](backend/), [`scripts/`](scripts/), [`src/`](src/), [`src-tauri/`](src-tauri/))* | `ianimation-3d` | Python >=3.10 · Blender 5.2 · UE5 · Tauri v2 | Orquestador 3D AI-First: Image-to-3D multi-proveedor, Quad Remeshing, PBR Baking, Two-Bone IK, isometría rígida $SE(3)$ ($\sigma^2 < 10^{-10}$), Remote Control/MRQ de UE5, UI React/Three.js + gateway unificado, health check y lanzador Blender. | **12 tools MCP** | [`README.md`](packages/3d-ai-engine/README.md) |
-| **2** | [`packages/adobe-suite/`](packages/adobe-suite/) | `adobe-animation-mcp` | Node.js / TypeScript | Producción 2D profesional: rigging headless `.psd` para **Adobe Character Animator** (`+Head`, 14 visemas, Head Turner 3/5 ángulos, física `Dangle`/`Draggable`/`Fixed`, Puppet Doctor 0–100), Illustrator vectorial, TTS 48 kHz lip-sync, After Effects 2.5D y Blender Grease Pencil. | **38 tools MCP** | [`README.md`](packages/adobe-suite/README.md) |
-| **3** | [`packages/motion-vfx/`](packages/motion-vfx/) | `after-effects-motion-engine` | Node.js / TypeScript | Plataforma **After Effects** v3.0: IR canónico con revisiones inmutables, puente vivo AE, óptica (Dolly Zoom, Fisheye, Snap Zooms), speed-ramps, emulación fílmica Kodak, tipografía brutalista TIME Style, Snorricam, fotónica/FLIR, mixed-media, vlog autónomo 22 fases y Data-Viz. | **72 tools MCP** | [`README.md`](packages/motion-vfx/README.md) |
-| **4** | [`packages/stick-animator/`](packages/stick-animator/) | `stykanimate-mcp` | Node.js >=20 + Códec Python | Motor headless de animación 2D de figuras articuladas (*stick figures*) con Cinemática Inversa (IK), timeline por keyframes, lectura/escritura `.styk`/`.stkz`/`.stykmov`/`.piv`/`.stk`, transporte dual `stdio`/`http` y exportadores HTML5/MP4. | **26 tools MCP** | [`README.md`](packages/stick-animator/README.md) |
-| **5** | [`packages/asset-orchestration-engine/`](packages/asset-orchestration-engine/) | `aoe-blender-mcp` | Python >=3.10 · MCP JSON-RPC 2.0 · Blender MCP · UE5 | **Asset Orchestration Engine (Fases F1–F80)** + **Universal Asset Factory (`UAF-81.0–81.92`)**: compilador determinista de intenciones 3D, niveles WFC 2D/3D, terrenos `.r16` con erosión hidráulica/térmica, IA GOAP NPC, puente live Blender/Hunyuan3D/Hyper3D Rodin/PolyHaven/Sketchfab + 4 tools headless offline. | **26 tools MCP** | [`README.md`](packages/asset-orchestration-engine/README.md) |
-| **6** | [`packages/blender-procedural-lab/`](packages/blender-procedural-lab/) | `blender-procedural-lab` | Blender 5.2 LTS (`run_generator.py`) | Laboratorio masivo de síntesis 3D y PBR headless: personajes riggeados, solvers IK bimanuales, Material Test Bench Shader Balls Pro V5, Trim Sheets 2K, 90 activos modulares, 50 props maestros, bestiario 3D, 20 armas y exportadores FBX UE5. | **123 scripts `.py`** | [`README.md`](packages/blender-procedural-lab/README.md) |
+| **1** | [`packages/3d-ai-engine/`](packages/3d-ai-engine/) *(enlace a [`backend/`](backend/), [`scripts/`](scripts/), [`src/`](src/), [`src-tauri/`](src-tauri/))* | `ianimation-3d` | Python >=3.10 · Blender 5.2 · UE5 · Tauri v2 | Orquestador 3D AI-First: Image-to-3D multi-proveedor, Quad Remeshing, PBR Baking, Two-Bone IK, isometría rígida $SE(3)$ ($\sigma^2 < 10^{-10}$), Remote Control/MRQ de UE5, UI React/Three.js + gateway unificado (`monorepo_inspect` y `execute_blender_generator`). | **8 tools MCP** | [`README.md`](packages/3d-ai-engine/README.md) |
+| **2** | [`packages/adobe-suite/`](packages/adobe-suite/) | `adobe-animation-mcp` | Node.js / TypeScript | Producción 2D profesional: rigging headless `.psd` para **Adobe Character Animator** (`+Head`, 14 visemas, Head Turner 3/5 ángulos, física `Dangle`/`Draggable`/`Fixed`, Puppet Doctor 0–100), Illustrator vectorial, TTS 48 kHz lip-sync y staging 2.5D. | **8 tools MCP** | [`README.md`](packages/adobe-suite/README.md) |
+| **3** | [`packages/motion-vfx/`](packages/motion-vfx/) | `after-effects-motion-engine` | Node.js / TypeScript | Plataforma **After Effects** v2.0 consolidada: IR canónico con revisiones inmutables, puente vivo AE, óptica (Dolly Zoom, Fisheye, Snap Zooms), speed-ramps, emulación fílmica Kodak, tipografía brutalista TIME Style, Snorricam, fotónica/FLIR, mixed-media, vlog autónomo 22 fases y Data-Viz. | **12 tools MCP** | [`README.md`](packages/motion-vfx/README.md) |
+| **4** | [`packages/stick-animator/`](packages/stick-animator/) | `stykanimate-mcp` | Node.js >=20 + Códec Python | Motor headless de animación 2D de figuras articuladas (*stick figures*) con Cinemática Inversa (IK), timeline por keyframes, lectura/escritura `.styk`/`.stkz`/`.stykmov`/`.piv`/`.stk`, transporte dual `stdio`/`http` y exportadores HTML5/MP4. | **6 tools MCP** | [`README.md`](packages/stick-animator/README.md) |
+| **5** | [`packages/asset-orchestration-engine/`](packages/asset-orchestration-engine/) | `aoe-blender-mcp` | Python >=3.10 · MCP JSON-RPC 2.0 · Blender MCP · UE5 | **Asset Orchestration Engine (Fases F1–F80)** + **Universal Asset Factory (`UAF-81.0–81.92`)**: puente live Blender, generación 3D Hunyuan3D/Rodin con `generate_and_import` atómico, librerías PolyHaven/Sketchfab y generación headless offline de terrenos `.r16` y niveles WFC. | **6 tools MCP** | [`README.md`](packages/asset-orchestration-engine/README.md) |
+| **6** | [`packages/blender-procedural-lab/`](packages/blender-procedural-lab/) | `blender-procedural-lab` | Blender 5.2 LTS (`run_generator.py`) | Laboratorio masivo de síntesis 3D y PBR headless: personajes riggeados, solvers IK bimanuales, Material Test Bench Shader Balls Pro V5, Trim Sheets 2K, 90 activos modulares, 50 props maestros, bestiario 3D, 20 armas y exportadores FBX UE5 (`40` borradores obsoletos en `archive/`). | **83 scripts `.py`** | [`README.md`](packages/blender-procedural-lab/README.md) |
 
 ---
 
@@ -36,13 +36,13 @@ flowchart TB
     IA -->|"MCP JSON-RPC 2.0 (stdio)"| GW
     UI -->|"IPC / WebSocket / Telemetría"| M1
 
-    subgraph ENGINES["6 Motores Especializados (174 Tools MCP + 123 Generadores Blender)"]
-        M1["1. ianimation-3d\n12 Tools MCP (Python)"]
-        M2["2. adobe-animation-mcp\n38 Tools MCP (Node/TS)"]
-        M3["3. after-effects-motion-engine\n72 Tools MCP (Node/TS)"]
-        M4["4. stykanimate-mcp\n26 Tools MCP (Node/Py)"]
-        M5["5. aoe-blender-mcp\n26 Tools MCP (Python/AOE+UAF)"]
-        M6["6. blender-procedural-lab\n123 Scripts Blender 5.2"]
+    subgraph ENGINES["6 Motores Especializados (40 Tools MCP Consolidadas + 83 Scripts Canónicos Blender)"]
+        M1["1. ianimation-3d\n8 Tools MCP (Python)"]
+        M2["2. adobe-animation-mcp\n8 Tools MCP (Node/TS)"]
+        M3["3. after-effects-motion-engine\n12 Tools MCP (Node/TS)"]
+        M4["4. stykanimate-mcp\n6 Tools MCP (Node/Py)"]
+        M5["5. aoe-blender-mcp\n6 Tools MCP (Python/AOE+UAF)"]
+        M6["6. blender-procedural-lab\n83 Scripts Canónicos Blender 5.2"]
     end
 
     GW --> M1 & M2 & M3 & M4 & M5 & M6
@@ -72,255 +72,102 @@ El repositorio incluye un cortometraje verificable de **12.0 s (`288 frames` @ `
 
 ---
 
-## 4. Explicación Completa de Todas las Herramientas (174 Tools MCP + 123 Scripts Blender)
+## 4. Explicación Completa de Todas las Herramientas Consolidadas (40 Tools MCP + 83 Scripts Canónicos)
 
 > El detalle completo con parámetros tipados, obligatoriedad (`*`) y valores por defecto extraídos directamente del código fuente se mantiene sincronizado en **[`docs/MCP_CATALOG.md`](docs/MCP_CATALOG.md)** mediante `python scripts/generate_mcp_catalog.py`. Las mejoras aplicadas a cada herramienta se detallan en **[`docs/TOOL_IMPROVEMENTS_AUDIT.md`](docs/TOOL_IMPROVEMENTS_AUDIT.md)**.
 
 <!-- BEGIN_ALL_TOOLS_REFERENCE -->
 
-### 4.1 `ianimation-3d` — IANIMATION 3D AI Orchestrator (12 Tools MCP)
+### 4.1 `ianimation-3d` — IANIMATION 3D AI Orchestrator (8 Tools MCP)
 
 - **Comando MCP**: `python -m backend.main` · **Entrypoint**: [`backend/mcp/server.py`](backend/mcp/server.py)
 
-| # | Herramienta | Categoría | Parámetros Clave | Descripción |
+| # | Herramienta | Categoría | Parámetros y Acciones | Descripción |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | `analyze_audio` | `3d-pipeline` | `audio_path*: string`, `separate_stems: boolean=true`, `tempo_hint: number=null` | Extract musical BPM, rhythm onsets, and beat timestamps from audio. |
+| 1 | `analyze_audio` | `3d-pipeline` | `audio_path*: string`, `separate_stems: boolean=true`, `tempo_hint: number=null` | Extract musical BPM, rhythm onsets, stems, and beat timestamps from audio. |
 | 2 | `image_to_3d` | `3d-pipeline` | `image_path*: string`, `provider: string="auto"`, `texture_resolution: integer=1024`, `output_path: string=null` | Generate a 3D textured mesh (.glb/.obj) with PBR maps via selected AI or volumetric provider. |
-| 3 | `auto_rig` | `3d-pipeline` | `mesh_path*: string`, `skeleton_type: string="ue5_mannequin"`, `output_path: string=null`, `engine: string="auto"` | Bind an anatomical skeletal hierarchy (UE5, Mixamo, Avian, Canine) to a static 3D mesh. |
+| 3 | `auto_rig` | `3d-pipeline` | `mesh_path*: string`, `skeleton_type: string="ue5_mannequin"`, `output_path: string=null`, `engine: string="auto"` | Bind an anatomical skeletal hierarchy (UE5 53-bone, Mixamo 21-bone, Avian, Canine) to a static 3D mesh. |
 | 4 | `extract_mocap` | `3d-pipeline` | `video_path*: string`, `target_fps: integer=30`, `output_path: string=null` | Extract 3D skeletal motion capture animation from reference video. |
-| 5 | `build_ue5_scene` | `3d-pipeline` | `scene_config*: object` | Assemble an Unreal Engine 5 Level Sequence with lighting and camera. |
-| 6 | `build_scene` | `3d-pipeline` | `scene_config*: object`, `engine: string="ue5"` | Assemble a 3D scene targeting either Unreal Engine 5 or headless Blender 5.2 LTS. |
-| 7 | `render_video` | `3d-pipeline` | `scene_path*: string`, `output_path*: string`, `fps: integer=60`, `resolution: string="1920x1080"`, `warmup_frames: integer=15`, `anti_aliasing_samples: integer=8`, `engine: string="auto"` | Render final MP4 video or still via UE5 MRQ or headless Blender (--factory-startup). |
-| 8 | `list_monorepo_subsystems` | `monorepo-discovery` | `include_details: boolean=true` | List all 6 unified monorepo packages, paths, and disk integrity metrics. |
-| 9 | `search_monorepo_tools` | `monorepo-discovery` | `query: string=""`, `domain: string=null` | Search MCP tools and generators across all 6 unified animation engines. |
-| 10 | `describe_monorepo_tool` | `monorepo-discovery` | `tool_name*: string` | Return full schema, parameter list, runtime, and routing details for any monorepo tool. |
-| 11 | `check_environment_health` | `monorepo-discovery` | *(sin parámetros)* | Probe local runtimes (Python, Node, Blender 5.2, FFmpeg) and live UE5/Blender MCP bridges. |
-| 12 | `execute_blender_generator` | `monorepo-discovery` | `script_name*: string`, `output_dir: string=null`, `extra_args: array=null`, `dry_run: boolean=false`, `timeout_seconds: integer=300` | Safely validate or run any of the 123 procedural Blender scripts in packages/blender-procedural-lab/. |
+| 5 | `build_scene` | `3d-pipeline` | `scene_config*: object`, `engine: string(ue5|blender)` | Assemble a 3D scene with lighting and camera targeting Unreal Engine 5 ('ue5') or headless Blender 5.2 ('blender'). |
+| 6 | `render_video` | `3d-pipeline` | `scene_path*: string`, `output_path*: string`, `fps: integer=60`, `resolution: string="1920x1080"`, `warmup_frames: integer=15`, `anti_aliasing_samples: integer=8`, `engine: string(auto|ue5|blender)` | Render final MP4 video or still via UE5 MRQ or headless Blender (--factory-startup). |
+| 7 | `execute_blender_generator` | `monorepo-gateway` | `action: string(run|dry_run|list)`, `script_name: string=null`, `category: string=null`, `output_dir: string=null`, `extra_args: array=null`, `timeout_seconds: integer=300` | List, dry-run validate, or run canonical procedural Blender scripts in packages/blender-procedural-lab/. |
+| 8 | `monorepo_inspect` | `monorepo-gateway` | `action: string(health|subsystems|search|describe)`, `query: string=""`, `domain: string=null`, `tool_name: string=null`, `include_details: boolean=true` | Inspect monorepo health, 6-subsystem integrity, cross-engine tool search, or full tool schema details. |
 
-### 4.2 `adobe-animation-mcp` — Adobe Animation Suite & Character Animator MCP (38 Tools MCP)
+### 4.2 `adobe-animation-mcp` — Adobe Animation Suite & Character Animator MCP (8 Tools MCP)
 
 - **Comando MCP**: `npx tsx packages/adobe-suite/src/index.ts` · **Entrypoint**: [`packages/adobe-suite/src/index.ts`](packages/adobe-suite/src/index.ts)
 
-<details>
-<summary><strong>Ver las 38 herramientas de <code>adobe-animation-mcp</code></strong></summary>
+| # | Herramienta | Categoría | Parámetros y Acciones | Descripción |
+| :---: | :--- | :--- | :--- | :--- |
+| 1 | `adobe_puppet_build` | `character-animator` | `mode*: enum(standard|multi_angle|walk|from_artwork|add_triggers_physics)`, `character_name: string`, `output_path: string`, `psd_path: string`, `image_path: string`, `views: string`, `…` | Build or enrich Character Animator .psd puppets (standard 14 visemes, multi-angle Head Turner, Walk rig, artwork slice, triggers/physics). |
+| 2 | `adobe_puppet_doctor` | `character-animator` | `action*: enum(audit|validate|repair)`, `file_path: string`, `input_psd_path: string`, `output_psd_path: string` | Audit (0-100 rigging score), validate compliance, or auto-repair independence/physics tags on .psd/.ai puppets. |
+| 3 | `adobe_puppet_session` | `character-animator` | `action*: enum(prepare_take|launch)`, `character_name: string`, `puppet_psd_path: string`, `output_dir: string`, `speech_text: string`, `audio_path: string`, `…` | Bundle complete Character Animator recording takes (48kHz WAV, viseme JSON, trigger sheet, AE JSX) or launch Character Animator. |
+| 4 | `adobe_illustrator` | `illustrator-vector` | `action*: enum(create_document|trace_sketch|auto_rig_slice|apply_palette|export_package|execute_jsx)`, `document_name: string`, `width: number`, `height: number`, `image_path: string`, `preset: string`, `…` | Automate Adobe Illustrator vector workflows: create artboards, vectorize sketches, auto-rig slice, harmonize palettes, export .ai/.svg, or run JSX. |
+| 5 | `adobe_voice_lipsync` | `neural-audio-lipsync` | `action*: enum(synthesize_speech|calculate_visemes|export_markers|list_voices)`, `text: string`, `output_path: string`, `voice: string`, `voice_name: string`, `emotion_preset: string`, `…` | Synthesize 48kHz standard/expressive neural speech WAV, calculate phoneme/viseme cues, export lip-sync markers (.jsx/.json/.csv), or list voices. |
+| 6 | `adobe_25d_stage` | `after-effects-25d` | `action*: enum(generate_manifest|setup_stage|apply_expression|import_puppet|render_comp|batch_render|execute_jsx)`, `scene_name: string`, `manifest_path: string`, `output_manifest_path: string`, `output_script_path: string`, `file_path: string`, `…` | Stage 2D puppets in After Effects 2.5D parallax compositions: manifests, 3D camera rigs, bounce expressions, puppet import, and aerender jobs. |
+| 7 | `adobe_pipeline_produce` | `autonomous-pipelines` | `pipeline*: enum(talking_character|social_clip)`, `character_name: string`, `dialogue_text: string`, `project_name: string`, `output_dir: string`, `character_file: string`, `…` | One-click 2D production pipelines: complete talking character (PSD + 48kHz WAV + lip-sync) or 9:16/16:9 social clip package. |
+| 8 | `adobe_diagnostics` | `autonomous-pipelines` | `action*: enum(environment|roadmap|preview_base64)`, `file_path: string`, `blend_file: string`, `frame_number: number` | Inspect installed Adobe suite environment, query roadmap status, or encode preview frames as Base64 PNG/JPEG. |
 
-| # | Herramienta | Categoría | Descripción |
-| :---: | :--- | :--- | :--- |
-| 1 | `ch_scaffold_puppet` | `character-animator` | Generate rigged PSD puppet with +Head, 14 visemes, and Dangle/Fixed physics. |
-| 2 | `ch_scaffold_multi_angle_puppet` | `character-animator` | Generate 3-view or 5-view Multi-Angle Head Turner PSD puppet. |
-| 3 | `ch_scaffold_walk_puppet` | `character-animator` | Generate multi-view Walk behavior rigged PSD puppet with limb tags. |
-| 4 | `ch_slice_artwork_to_puppet` | `character-animator` | Convert 2D artwork parameters into an anatomically sliced puppet PSD. |
-| 5 | `ch_add_puppet_triggers_and_physics` | `character-animator` | Inject emotional swap sets, tears cycle, hand triggers, and breathing. |
-| 6 | `ch_audit_puppet_deep` | `character-animator` | Audit PSD/AI puppet scoring 0-100 on independence, visemes, limbs, and physics. |
-| 7 | `ch_auto_repair_puppet` | `character-animator` | Auto-repair missing head/limb independence tags and puppet structure. |
-| 8 | `ch_prepare_recording_take` | `character-animator` | Bundle 48kHz speech WAV, viseme JSON cues, trigger sheet, and AE JSX script. |
-| 9 | `ch_validate_puppet` | `character-animator` | Inspect existing PSD compliance against Adobe Character Animator rigging rules. |
-| 10 | `ch_launch_character_animator` | `character-animator` | Launch Adobe Character Animator opening a target puppet or project. |
-| 11 | `ch_inspect_environment` | `character-animator` | Report installed paths for Character Animator, Illustrator, AE, and Blender. |
-| 12 | `ch_get_roadmap_status` | `character-animator` | Return active phase progress of the Adobe Animation Roadmap. |
-| 13 | `ae_execute_jsx` | `after-effects-25d` | Execute an ExtendScript (.jsx) script in Adobe After Effects via CLI bridge. |
-| 14 | `ae_import_puppet_scene` | `after-effects-25d` | Import 2D puppet PSD/AI or Character Animator scene into After Effects. |
-| 15 | `ae_render_comp` | `after-effects-25d` | Trigger headless background rendering via Adobe aerender. |
-| 16 | `ae_generate_scene_manifest` | `after-effects-25d` | Create standard 2.5D Scene Manifest JSON + ExtendScript constructor. |
-| 17 | `ae_setup_25d_stage` | `after-effects-25d` | Assemble full 2.5D parallax camera stage in After Effects. |
-| 18 | `ae_apply_animation_expressions` | `after-effects-25d` | Apply squash/stretch, audio bounce, camera shake, or blink expressions. |
-| 19 | `ae_batch_render_queue` | `after-effects-25d` | Batch enqueue compositions to aerender with H.264/ProRes 4444 output. |
-| 20 | `ai_execute_jsx` | `illustrator-vector` | Execute ExtendScript (.jsx) inside Adobe Illustrator via automation bridge. |
-| 21 | `ai_create_document` | `illustrator-vector` | Create vector document in Adobe Illustrator with custom artboard dimensions. |
-| 22 | `ai_trace_and_clean_sketch` | `illustrator-vector` | Vectorize raster sketch using Illustrator Image Trace and expand paths. |
-| 23 | `ai_auto_rig_slice` | `illustrator-vector` | Sort vector artwork paths spatially into Character Animator layer groups. |
-| 24 | `ai_apply_color_palette` | `illustrator-vector` | Harmonize character palette using designer themes or custom hex swatches. |
-| 25 | `ai_export_character_package` | `illustrator-vector` | Export active Illustrator character to .ai puppet and optimized .svg. |
-| 26 | `audio_generate_speech` | `neural-audio-lipsync` | Synthesize clean 48kHz 16-bit PCM WAV dialogue for lip-sync. |
-| 27 | `audio_calculate_viseme_cues` | `neural-audio-lipsync` | Compute phoneme/viseme timeline cues (Ah, Ee, Oh, M, etc.) from text. |
-| 28 | `audio_generate_expressive_speech` | `neural-audio-lipsync` | Synthesize multi-lingual emotional neural speech resampled to 48kHz PCM. |
-| 29 | `audio_export_lip_sync_markers` | `neural-audio-lipsync` | Export viseme timeline markers to AE .jsx, JSON Cue Sheet, or CSV. |
-| 30 | `audio_list_available_voices` | `neural-audio-lipsync` | List available neural regional voices (MX, ES, US, JP, etc.). |
-| 31 | `blender_execute_script` | `blender-25d` | Execute headless Python script in Blender (bpy) without GUI. |
-| 32 | `blender_render_frame` | `blender-25d` | Render 3D scene, background, or Grease Pencil element to PNG. |
-| 33 | `blender_scaffold_3d_room` | `blender-25d` | Generate procedural architectural room (anime bedroom, cyberpunk, studio). |
-| 34 | `blender_render_parallax_passes` | `blender-25d` | Render Beauty RGBA, Shadow Catcher Alpha, and Z-Depth/Mist passes. |
-| 35 | `blender_grease_pencil_sketch` | `blender-25d` | Generate stylized 2D Grease Pencil strokes in 3D space. |
-| 36 | `render_preview_frame_to_base64` | `autonomous-pipelines` | Encode rendered image or animation frame as Base64 PNG/JPEG in MCP. |
-| 37 | `pipeline_create_talking_character` | `autonomous-pipelines` | One-click puppet PSD + 48kHz neural speech WAV + lip-sync cues. |
-| 38 | `pipeline_render_social_clip` | `autonomous-pipelines` | One-click 9:16/16:9 composite package of puppet, 2.5D stage, and audio. |
-
-</details>
-
-### 4.3 `after-effects-motion-engine` — After Effects Motion Graphics & VFX Engine (72 Tools MCP)
+### 4.3 `after-effects-motion-engine` — After Effects Motion Graphics & VFX Engine (12 Tools MCP)
 
 - **Comando MCP**: `npx tsx packages/motion-vfx/src/index.ts` · **Entrypoint**: [`packages/motion-vfx/src/index.ts`](packages/motion-vfx/src/index.ts)
 
-<details>
-<summary><strong>Ver las 72 herramientas de <code>after-effects-motion-engine</code></strong></summary>
+| # | Herramienta | Categoría | Parámetros y Acciones | Descripción |
+| :---: | :--- | :--- | :--- | :--- |
+| 1 | `ae_project` | `project-and-orchestration` | `action*: enum(create|open|save|close|status|list_revisions|diff|restore|validate|cancel)`, `payload: object` | Manage persistent versioned After Effects IR projects: create, open, save, close, status, list_revisions, diff, restore, validate, or cancel. |
+| 2 | `ae_video_orchestrate` | `project-and-orchestration` | `action*: enum(create_from_script|apply_caption_style|preview_frame|export_jsx)`, `payload: object` | Orchestrate canonical IR video from script, apply viral kinetic caption presets, inspect preview frames, or export After Effects .jsx. |
+| 3 | `ae_live_bridge` | `project-and-orchestration` | `action*: enum(run_script|get_results|create_composition|apply_effect|list_presets|set_audio_levels)`, `payload: object` | Control live Adobe After Effects bridge: run scripts, get results, create compositions, apply effects, list .ffx presets, or set audio levels. |
+| 4 | `ae_social_clips` | `social-and-vlog` | `action*: enum(transcribe_audio|detect_viral_clips|auto_reframe|package_release)`, `payload: object` | Transcribe local audio phonetically, score top viral 30-60s clips, compute 16:9-to-9:16 dynamic auto-reframe, or package high-CTR releases. |
+| 5 | `ae_vlog_pipeline` | `social-and-vlog` | `action*: enum(classify_footage|match_broll|jump_cut_plan|produce|get_status)`, `payload: object` | Execute 22-phase multi-lingual vlog pipeline: classify footage, match B-Roll, generate silence jump-cut plans, produce AE JSX, or check status. |
+| 6 | `ae_dataviz` | `editorial-and-compositing` | `action*: enum(parse_dataset|compile|to_jsx)`, `payload: object` | Parse CSV/JSON datasets, compile animated After Effects DataViz specifications, and transpile DataViz IR AST into executable .jsx. |
+| 7 | `ae_editorial_qa` | `editorial-and-compositing` | `action*: enum(run_qa|compare_revisions|trim_plan|detect_redundancy)`, `payload: object` | Run Editorial Document v4 QA audits, compare semantic revisions, generate smart trim/best-take plans, or detect dialogue redundancy. |
+| 8 | `ae_compositing` | `editorial-and-compositing` | `action*: enum(detect_subjects|text_behind_subject|multi_take_clones)`, `payload: object` | Detect subject contours, assemble 3-layer text-behind-subject depth sandwiches, or composite multi-take single-plate clones. |
+| 9 | `ae_vfx_optics_temporal` | `vfx-compilers` | `action*: enum(snap_zooms|fisheye|dolly_zoom|posterize_time|speed_ramp|temporal_plan)`, `payload: object` | Compile optical camera & temporal VFX: snap zooms, vintage fisheye, Vertigo dolly zoom, posterize time, beat-synced C^1 speed ramps, and temporal plans. |
+| 10 | `ae_vfx_film_rhythm_type` | `vfx-compilers` | `action*: enum(film_grain_halation|color_grading|film_plan|flash_cuts|blackout_drop|rhythm_plan|brutalist_title|liquid_chrome|typography_plan)`, `payload: object` | Apply Kodak 16mm/35mm grain/halation & auteur grading, flash cuts & blackout vacuum drops, and brutalist TIME-style / liquid chrome kinetic typography. |
+| 11 | `ae_vfx_camera_photonics` | `vfx-compilers` | `action*: enum(snorricam|infinite_zoom|spatial_plan|gyro_roll|whip_pan|mechanics_plan|shutter_drag|anamorphic_flare|flir_thermal|photonics_plan)`, `payload: object` | Compile Snorricam body lock, infinite zoom portals, 360-deg gyro rolls, whip-pans, shutter drag echo, anamorphic streak flares, and FLIR thermal vision. |
+| 12 | `ae_vfx_mixed_kinetics` | `vfx-compilers` | `action*: enum(manga_impact|speed_lines|sprocket_holes|mixed_media_plan|audio_physics|aspect_breathing|datamosh|stem_kinetics_plan)`, `payload: object` | Compile manga impact frames, procedural anime speed lines, 35mm sprocket holes, 808 sub-bass bounce physics, aspect-ratio breathing, and Y2K datamosh. |
 
-| # | Herramienta | Categoría | Descripción |
-| :---: | :--- | :--- | :--- |
-| 1 | `create_video_from_script` | `project-runtime` | Orchestrate multi-agent audiovisual project in canonical IR from script. |
-| 2 | `export_to_after_effects_jsx` | `project-runtime` | Compile canonical project or composition into Adobe AE ExtendScript (.jsx). |
-| 3 | `get_timeline_preview_frame` | `project-runtime` | Inspect evaluated visual and temporal frame state at timestamp t. |
-| 4 | `apply_viral_caption_style` | `project-runtime` | Apply kinetic typography/caption presets creating an immutable revision. |
-| 5 | `create_project` | `project-runtime` | Create persistent versioned project envelope in production runtime. |
-| 6 | `open_project` | `project-runtime` | Open existing persistent project with recovery and active editing session. |
-| 7 | `save_project` | `project-runtime` | Save project envelope applying optimistic concurrency checks. |
-| 8 | `close_project` | `project-runtime` | Close active project session releasing concurrency locks. |
-| 9 | `get_project_status` | `project-runtime` | Query runtime status, revision HEAD, lock state, and health report. |
-| 10 | `list_project_revisions` | `project-runtime` | List immutable revision history for a persistent project. |
-| 11 | `diff_project_revisions` | `project-runtime` | Calculate structural and semantic diff between two revisions. |
-| 12 | `restore_project_revision` | `project-runtime` | Restore historical revision non-destructively as a new revision. |
-| 13 | `validate_project` | `project-runtime` | Execute 6-layer non-mutating validation on a project. |
-| 14 | `cancel_operation` | `project-runtime` | Cooperatively cancel an active long-running runtime operation. |
-| 15 | `run-script` | `ae-live-bridge` | Run a predefined ExtendScript bridge command inside Adobe After Effects. |
-| 16 | `get-results` | `ae-live-bridge` | Retrieve JSON results from the last script executed in After Effects. |
-| 17 | `create-composition` | `ae-live-bridge` | Create a new After Effects composition with width, height, fps, duration. |
-| 18 | `apply-effect` | `ae-live-bridge` | Apply an After Effects native/plugin effect to a target layer. |
-| 19 | `list-presets` | `ae-live-bridge` | List available After Effects .ffx presets installed on the host. |
-| 20 | `set-audio-levels` | `ae-live-bridge` | Set audio gain levels in dB on an audio or AV layer. |
-| 21 | `transcribe_local_audio` | `social-and-vlog` | Transcribe local video/audio phonetically word-by-word at zero API cost. |
-| 22 | `detect_viral_clips` | `social-and-vlog` | Extract top viral 30s-60s segments scored 0-100 from transcripts and energy. |
-| 23 | `package_social_release` | `social-and-vlog` | Generate A/B High-CTR titles, chapters, and viral hashtags. |
-| 24 | `auto_reframe_video` | `social-and-vlog` | Calculate dynamic pan-and-scan keyframes from 16:9 to 9:16 vertical. |
-| 25 | `vlog_generate_jump_cut_plan` | `social-and-vlog` | Compute silence removal, phonetic word boundary protection, and punch-ins. |
-| 26 | `vlog_classify_footage` | `social-and-vlog` | Classify raw footage into A-Roll, B-Roll, Timelapse, Action, Photo, Screen. |
-| 27 | `vlog_match_broll` | `social-and-vlog` | Rank and match B-Roll clips against narrative intent with multicriteria scoring. |
-| 28 | `vlog_produce` | `social-and-vlog` | Orchestrate 22-phase multi-lingual vlog production into AE ExtendScript. |
-| 29 | `vlog_get_status` | `social-and-vlog` | Retrieve runtime status and deliverable manifest of a vlog production run. |
-| 30 | `editorial_compile_data_visualization` | `editorial-dataviz-qa` | Compile structured datasets into animated AE DataViz specs. |
-| 31 | `editorial_dataviz_to_jsx` | `editorial-dataviz-qa` | Transpile DataViz IR AST into executable After Effects JSX. |
-| 32 | `editorial_parse_dataset` | `editorial-dataviz-qa` | Parse raw CSV or JSON text into a normalized DataSet structure. |
-| 33 | `editorial_run_qa` | `editorial-dataviz-qa` | Audit Editorial Document against v4 structural, pacing, visual, audio QA rules. |
-| 34 | `editorial_compare_revisions` | `editorial-dataviz-qa` | Perform semantic diff analysis between two editorial revisions. |
-| 35 | `editorial_generate_trim_plan` | `editorial-dataviz-qa` | Compute semantic trimming and best take selection across segments. |
-| 36 | `editorial_detect_redundancy` | `editorial-dataviz-qa` | Flag semantically redundant arguments and repetitive dialogue. |
-| 37 | `compose_text_behind_subject` | `compositing-and-vision` | Assemble 3-layer depth sandwich placing editorial text behind subject. |
-| 38 | `compose_multi_take_clones` | `compositing-and-vision` | Weave multiple takes of a subject into a seamless single-plate clone shot. |
-| 39 | `detect_subjects_in_clip` | `compositing-and-vision` | Detect subject bounding boxes and silhouette contour points in frames. |
-| 40 | `apply_snap_zooms_to_timeline` | `optics-temporal-film` | Apply percussive snap/crash zooms with inertial bounce on beats. |
-| 41 | `apply_fisheye_optics` | `optics-temporal-film` | Apply 90s vintage fisheye barrel distortion and chromatic aberration. |
-| 42 | `compile_dolly_zoom` | `optics-temporal-film` | Compute exact scale compensation curves for virtual Vertigo Dolly Zoom. |
-| 43 | `apply_posterize_time` | `optics-temporal-film` | Apply variable stylized frame rates (12fps anime, 8fps stop-motion). |
-| 44 | `compile_speed_ramp_to_beat` | `optics-temporal-film` | Build C^1 time remapping speed ramps landing slow-motion on beat drop. |
-| 45 | `compile_temporal_orchestration` | `optics-temporal-film` | Orchestrate Posterize Time, Speed Ramps, and Stutter Freeze into AE plan. |
-| 46 | `apply_film_grain_and_halation` | `optics-temporal-film` | Apply 16mm/35mm organic grain and Kodak Vision3 red halation glow. |
-| 47 | `apply_auteur_color_grading` | `optics-temporal-film` | Apply auteur color grading LUTs (Tyler Pastel, Kendrick BW, MiniDV Acid). |
-| 48 | `compile_film_emulation_plan` | `optics-temporal-film` | Consolidate grain, halation, gate weave, and grading into AE plan. |
-| 49 | `apply_machine_gun_flash_cuts` | `rhythm-and-typography` | Generate frame-quantized stroboscopic flash cuts and burst interleaving. |
-| 50 | `apply_blackout_vacuum_drop` | `rhythm-and-typography` | Insert absolute blackout vacuum window before musical beat drop. |
-| 51 | `compile_syncopated_rhythm_cut` | `rhythm-and-typography` | Assemble syncopated flash bursts and pre-drop blackouts in AE. |
-| 52 | `apply_brutalist_kinetic_title` | `rhythm-and-typography` | Create ultra-bold brutalist editorial title with vertical stretch & negative tracking. |
-| 53 | `apply_liquid_chrome_text_effect` | `rhythm-and-typography` | Apply reflective liquid chrome shader with bevel and turbulent displacement. |
-| 54 | `compile_perspective_anchored_typography` | `rhythm-and-typography` | Consolidate brutalist text, liquid chrome, 3D orientation, and word slam. |
-| 55 | `apply_snorricam_body_lock` | `spatial-mechanics-photonics` | Lock subject to frame center transferring inertia to mirrored background. |
-| 56 | `apply_infinite_zoom_portal` | `spatial-mechanics-photonics` | Generate super-exponential crash zoom wormhole portal transitions. |
-| 57 | `compile_spatial_cinematography_plan` | `spatial-mechanics-photonics` | Consolidate Snorricam, infinite zoom portals, and parallax wipes. |
-| 58 | `apply_centrifugal_gyro_roll` | `spatial-mechanics-photonics` | Execute 360-degree Z-axis centrifugal barrel rolls with scale guard. |
-| 59 | `apply_directional_whip_pan` | `spatial-mechanics-photonics` | Generate invisible directional whip-pan match cut with symmetric blur. |
-| 60 | `compile_dynamic_mechanics_plan` | `spatial-mechanics-photonics` | Consolidate gyro rolls, whip-pan match cuts, and lens breathing. |
-| 61 | `apply_shutter_drag_echo` | `spatial-mechanics-photonics` | Emulate slow-shutter kinetic ghosting trails via ADBE Echo decay. |
-| 62 | `apply_anamorphic_streak_flare` | `spatial-mechanics-photonics` | Generate horizontal anamorphic optical streak flares over highlights. |
-| 63 | `apply_flir_thermal_vision` | `spatial-mechanics-photonics` | Apply FLIR infrared thermal false-color shader with edge contours. |
-| 64 | `compile_photonics_plan` | `spatial-mechanics-photonics` | Consolidate shutter drag, anamorphic flares, prism star, and FLIR thermal. |
-| 65 | `apply_manga_impact_frame` | `mixed-media-and-kinetics` | Insert 1-2 frame stroboscopic manga high-contrast impact cuts. |
-| 66 | `apply_procedural_speed_lines` | `mixed-media-and-kinetics` | Generate convergent anime speed lines with central exclusion zone. |
-| 67 | `apply_film_sprocket_holes` | `mixed-media-and-kinetics` | Simulate 35mm/16mm film sprocket holes with KeyKode marginal text. |
-| 68 | `compile_mixed_media_plan` | `mixed-media-and-kinetics` | Consolidate impact frames, speed lines, sprockets, paper tear, and boil. |
-| 69 | `apply_audio_reactive_physics` | `mixed-media-and-kinetics` | Compute damped viscoelastic bounce and chromatic shift reacting to 808 sub-bass. |
-| 70 | `apply_dynamic_aspect_ratio_breathing` | `mixed-media-and-kinetics` | Animate dynamic aspect ratio transitions (9:16, 1:1, 16:9, 2.39:1). |
-| 71 | `apply_datamosh_pframe_glitch` | `mixed-media-and-kinetics` | Emulate Y2K MPEG I-frame loss and macroblock displacement glitches. |
-| 72 | `compile_stem_kinetics_plan` | `mixed-media-and-kinetics` | Consolidate 808 bounce physics, breathing mattes, and datamosh into AE plan. |
-
-</details>
-
-### 4.4 `stykanimate-mcp` — StykAnimate 2D Stick-Figure IK Engine (26 Tools MCP)
+### 4.4 `stykanimate-mcp` — StykAnimate 2D Stick-Figure IK Engine (6 Tools MCP)
 
 - **Comando MCP**: `node packages/stick-animator/stykanimate-mcp/src/index.js` · **Entrypoint**: [`packages/stick-animator/stykanimate-mcp/src/index.js`](packages/stick-animator/stykanimate-mcp/src/index.js)
 
-<details>
-<summary><strong>Ver las 26 herramientas de <code>stykanimate-mcp</code></strong></summary>
+| # | Herramienta | Categoría | Parámetros y Acciones | Descripción |
+| :---: | :--- | :--- | :--- | :--- |
+| 1 | `styk_capabilities` | `capabilities` | *(sin parámetros)* | Report supported formats (.styk, .stkz, .stykmov, .piv, .stk), Python Pivot codec status, and currently open projects. |
+| 2 | `styk_project` | `project-and-figures` | `action*: enum(open|close|describe|validate|save|timeline|seek)`, `params: object` | Manage stick-figure project lifecycle: open, close, describe, validate, save, list timeline ticks, or seek playhead. |
+| 3 | `styk_figure` | `project-and-figures` | `action*: enum(list|describe|add|duplicate|delete|transform)`, `params: object` | List, describe joint hierarchies, instantiate, duplicate, delete, or transform stick-figure instances across keyframes. |
+| 4 | `styk_pose` | `pose-layers-timeline` | `action*: enum(evaluate|set|ik_move|ik_config|reset)`, `params: object` | Evaluate solved FK/IK joint coordinates, set joint angles/root poses, move IK end-effectors, configure IK pins/chains, or reset pose. |
+| 5 | `styk_layer_style` | `pose-layers-timeline` | `action*: enum(layer_list|layer_edit|style_set)`, `params: object` | List/create/rename/reorder/delete z-ordered layers and update figure/segment colors, opacity, and stroke thickness. |
+| 6 | `styk_timeline` | `pose-layers-timeline` | `action*: enum(keyframe_edit|keyframe_timing|undo|redo)`, `params: object` | Edit keyframes (add/delete/duplicate/reorder), adjust tick timing/FPS/canvas dimensions, and undo/redo edits. |
 
-| # | Herramienta | Categoría | Descripción |
-| :---: | :--- | :--- | :--- |
-| 1 | `capabilities` | `capabilities` | Report supported formats (.styk, .stkz, .stykmov, .piv, .stk), Python codec, and open projects. |
-| 2 | `project_open` | `project-lifecycle` | Open a StykAnimate (.styk/.stkz) or Pivot (.piv/.stk) file as active project. |
-| 3 | `project_close` | `project-lifecycle` | Close open project and release editor session. |
-| 4 | `project_describe` | `project-lifecycle` | Report canvas size, frame rate, keyframes, and figure definitions. |
-| 5 | `project_validate` | `project-lifecycle` | Validate open project consistency and integrity. |
-| 6 | `project_save` | `project-lifecycle` | Write open project cleanly to disk. |
-| 7 | `project_timeline` | `project-lifecycle` | List full timeline structure, ticks, and keyframe sequence. |
-| 8 | `project_seek` | `project-lifecycle` | Seek editor playhead to a specified keyframe index. |
-| 9 | `figure_list` | `figures` | List active figure instances with IDs, names, layers, position, and scale. |
-| 10 | `figure_describe` | `figures` | Report full joint hierarchy, parent links, lengths, and bend handles of a figure. |
-| 11 | `figure_add` | `figures` | Instantiate a figure definition on the active keyframe. |
-| 12 | `figure_duplicate` | `figures` | Duplicate a figure including its current pose into a target keyframe. |
-| 13 | `figure_delete` | `figures` | Remove a figure instance cleanly from a keyframe. |
-| 14 | `figure_transform` | `figures` | Translate, rotate, scale, flip, or align a figure instance on canvas. |
-| 15 | `pose_evaluate` | `pose-and-ik` | Solve forward/inverse kinematics and return joint positions in canvas pixels. |
-| 16 | `pose_set` | `pose-and-ik` | Set joint angles, segment lengths, and bends on a figure pose. |
-| 17 | `pose_ik_set` | `pose-and-ik` | Move inverse kinematics target of a joint (e.g., hand or foot placement). |
-| 18 | `pose_set_ik` | `pose-and-ik` | Enable/disable or pin/unpin inverse kinematics controller targets on a joint. |
-| 19 | `pose_reset` | `pose-and-ik` | Reset figure pose back to its definition rest pose. |
-| 20 | `layer_list` | `layers-and-styles` | List project layers with z-order, visibility, and lock state. |
-| 21 | `layer_edit` | `layers-and-styles` | Create, rename, delete, reorder layers, or move figures between layers. |
-| 22 | `style_set` | `layers-and-styles` | Update figure color, opacity, or stroke thickness styling. |
-| 23 | `keyframe_edit` | `timeline-and-history` | Add, delete, duplicate, or reorder animation keyframes. |
-| 24 | `keyframe_timing` | `timeline-and-history` | Modify keyframe tick duration or global project FPS. |
-| 25 | `history_undo` | `timeline-and-history` | Undo the most recent non-destructive project edit. |
-| 26 | `history_redo` | `timeline-and-history` | Redo the previously undone project edit. |
-
-</details>
-
-### 4.5 `aoe-blender-mcp` — Asset Orchestration Engine (AOE) & Universal Asset Factory (26 Tools MCP)
+### 4.5 `aoe-blender-mcp` — Asset Orchestration Engine (AOE) & Universal Asset Factory (6 Tools MCP)
 
 - **Comando MCP**: `python packages/asset-orchestration-engine/mcp/server.py` · **Entrypoint**: [`packages/asset-orchestration-engine/mcp/server.py`](packages/asset-orchestration-engine/mcp/server.py)
 
-<details>
-<summary><strong>Ver las 26 herramientas de <code>aoe-blender-mcp</code></strong></summary>
+| # | Herramienta | Categoría | Parámetros y Acciones | Descripción |
+| :---: | :--- | :--- | :--- | :--- |
+| 1 | `blender_live` | `blender-live-and-ai` | `action*: string(bridge_health|scene_info|object_info|execute_code|viewport_screenshot|set_texture)`, `code: string`, `object_name: string`, `texture_id: string`, `max_size: integer=1000`, `host: string="localhost"`, `port: integer=9876`, `timeout_seconds: number=15.0`, `user_prompt: string=""` | Control live Blender TCP bridge (:9876): bridge_health, scene_info, object_info, execute_code, viewport_screenshot, or set_texture. |
+| 2 | `blender_ai_3d_gen` | `blender-live-and-ai` | `provider*: string(hunyuan3d|rodin)`, `action*: string(status|generate|poll|import|generate_and_import)`, `text_prompt: string`, `input_image_url: string`, `input_image_urls: array`, `input_image_paths: array`, `bbox_condition: array`, `job_id: string`, `request_id: string`, `subscription_key: string`, `task_uuid: string`, `name: string="Generated_3D_Asset"`, `zip_file_url: string`, `poll_interval_seconds: number=3.0`, `max_wait_seconds: number=180.0`, `user_prompt: string=""` | Generate, poll, and import AI 3D meshes via Tencent Hunyuan3D or Hyper3D Rodin (includes atomic generate_and_import with auto-polling). |
+| 3 | `blender_asset_library` | `blender-live-and-ai` | `source*: string(polyhaven|sketchfab)`, `action*: string(status|categories|search|preview|download)`, `asset_type: string(all|hdris|textures|models)`, `categories: string`, `query: string`, `count: integer=20`, `downloadable: boolean=true`, `asset_id: string`, `uid: string`, `resolution: string="1k"`, `file_format: string`, `target_size: number=1.0`, `user_prompt: string=""` | Search, preview, and download-import CC0 HDRIs, PBR textures, and 3D models into Blender from PolyHaven or Sketchfab. |
+| 4 | `aoe_generate_terrain` | `uaf-headless-worldgen` | `name: string="AOE_Terrain"`, `width: integer=128`, `height: integer=128`, `seed: integer=42`, `hydraulic_droplets: integer=2500`, `thermal_iterations: integer=6`, `output_dir: string="outputs/aoe_landscapes"` | Generate deterministic offline UAF macro-landscape heightfield with hydraulic/thermal erosion, .r8 climate weightmaps, and UE5 .r16 heightmap. |
+| 5 | `aoe_generate_wfc_level` | `uaf-headless-worldgen` | `width: integer=7`, `height: integer=7`, `seed: integer=42`, `tile_size_meters: number=4.0`, `output_path: string="outputs/aoe_levels/wfc_level.json"` | Solve a deterministic offline 2D Wave Function Collapse Sci-Fi interior level grid and export a UE5 level manifest JSON. |
+| 6 | `aoe_inspect_modules` | `uaf-headless-worldgen` | `category: string(all|core|uaf)` | Inspect available Core AOE (Phases F1-F80) and Universal Asset Factory (UAF-81.0..81.92) Python modules. |
 
-| # | Herramienta | Categoría | Descripción |
-| :---: | :--- | :--- | :--- |
-| 1 | `execute_blender_code` | `blender-live-control` | Execute arbitrary Python (bpy) code inside the live Blender MCP socket server. |
-| 2 | `get_scene_info` | `blender-live-control` | Get detailed information about the current Blender scene, objects, and materials. |
-| 3 | `get_object_info` | `blender-live-control` | Retrieve transform, mesh topology, bounding box, and material slots for a Blender object. |
-| 4 | `get_viewport_screenshot` | `blender-live-control` | Capture and save a 3D viewport screenshot from the active Blender session. |
-| 5 | `set_texture` | `blender-live-control` | Apply downloaded or generated PBR texture maps onto a target Blender object material. |
-| 6 | `generate_hunyuan3d_model` | `hunyuan3d-generation` | Generate a 3D textured mesh asset via Tencent Hunyuan3D from text or reference image. |
-| 7 | `get_hunyuan3d_status` | `hunyuan3d-generation` | Check whether Hunyuan3D integration is enabled and configured in Blender MCP. |
-| 8 | `poll_hunyuan_job_status` | `hunyuan3d-generation` | Poll asynchronous Hunyuan3D generation job status until completion. |
-| 9 | `import_generated_asset_hunyuan` | `hunyuan3d-generation` | Import completed Hunyuan3D 3D model directly into the active Blender scene. |
-| 10 | `generate_hyper3d_model_via_text` | `hyper3d-rodin-generation` | Generate a 3D asset via Hyper3D Rodin from a natural language text prompt. |
-| 11 | `generate_hyper3d_model_via_images` | `hyper3d-rodin-generation` | Generate a 3D asset via Hyper3D Rodin from single or multi-view reference images. |
-| 12 | `get_hyper3d_status` | `hyper3d-rodin-generation` | Check Hyper3D Rodin API availability and quota status in Blender MCP. |
-| 13 | `poll_rodin_job_status` | `hyper3d-rodin-generation` | Poll Hyper3D Rodin asynchronous generation task status. |
-| 14 | `import_generated_asset` | `hyper3d-rodin-generation` | Import completed Hyper3D Rodin 3D mesh into the active Blender scene. |
-| 15 | `get_polyhaven_status` | `polyhaven-assets` | Verify PolyHaven API integration status in Blender MCP. |
-| 16 | `get_polyhaven_categories` | `polyhaven-assets` | List available PolyHaven asset categories for HDRIs, textures, or models. |
-| 17 | `search_polyhaven_assets` | `polyhaven-assets` | Search PolyHaven catalog for CC0 HDRIs, PBR texture sets, and 3D models. |
-| 18 | `download_polyhaven_asset` | `polyhaven-assets` | Download and import a PolyHaven HDRI, PBR texture set, or 3D model into Blender. |
-| 19 | `get_sketchfab_status` | `sketchfab-repository` | Check Sketchfab API authentication and integration status in Blender MCP. |
-| 20 | `search_sketchfab_models` | `sketchfab-repository` | Search downloadable 3D models in Sketchfab by keyword, category, and face count. |
-| 21 | `get_sketchfab_model_preview` | `sketchfab-repository` | Fetch thumbnail preview of a Sketchfab model before downloading. |
-| 22 | `download_sketchfab_model` | `sketchfab-repository` | Download and import a glTF/Blender model from Sketchfab into the active scene. |
-| 23 | `aoe_generate_macro_landscape` | `uaf-headless-worldgen` | Generate deterministic terrain with hydraulic/thermal erosion, climate weightmaps (.r8), and UE5 .r16 heightmap. |
-| 24 | `aoe_generate_wfc_level` | `uaf-headless-worldgen` | Solve a deterministic 2D Wave Function Collapse Sci-Fi interior level and export a UE5 level manifest JSON. |
-| 25 | `aoe_inspect_world_modules` | `uaf-headless-worldgen` | Inspect available Core AOE (F1-F80) and Universal Asset Factory (UAF-81.*) Python modules. |
-| 26 | `aoe_check_blender_bridge` | `uaf-headless-worldgen` | Probe TCP socket connectivity to the live Blender MCP addon (default localhost:9876). |
+### 4.6 `blender-procedural-lab` — Generadores y Exportadores Canónicos Blender 5.2 (83 Scripts `.py`)
 
-</details>
+- **Ejecución segura CLI**: `python packages/blender-procedural-lab/run_generator.py --list` / `--script <nombre.py> [--dry-run]`
+- **Ejecución vía MCP**: `execute_blender_generator(action="list"|"dry_run"|"run", script_name="...")` en `ianimation-3d`
+- **Higiene del catálogo**: 40 borradores/iteraciones obsoletas (`v1..v10`, `test_*.py`) fueron archivados en [`packages/blender-procedural-lab/archive/`](packages/blender-procedural-lab/archive/README.md).
 
-### 4.6 `blender-procedural-lab` — Generadores y Exportadores Headless Blender 5.2 (123 Scripts `.py`)
-
-- **Ejecución segura CLI**: `python packages/blender-procedural-lab/run_generator.py --script <nombre.py> [--dry-run]`
-- **Ejecución vía MCP**: `execute_blender_generator(script_name="...", dry_run=False)` en `ianimation-3d`
-
-| Categoría | Cantidad | Ejemplos Clave |
+| Categoría | Cantidad Activa | Ejemplos Canónicos |
 | :--- | :---: | :--- |
-| `generators/characters_and_rigs/` | **16** | `generar_personaje_riggeado_oficial.py`, `generar_testdummy_fiel_referencia.py`, `generar_supervivientes_y_mascota_oficial.py` |
-| `generators/animations_and_ik/` | **15** | `generar_animaciones_locomocion_oficial.py`, `solver_exacto_bimanual.py`, `diagnosticar_bones_blender.py` |
-| `generators/pbr_textures_and_benches/` | **19** | `generar_material_test_bench_v5.py`, `modular_procesar_mapas_pbr_cinematograficos.py`, `generar_trimsheet_industrial.py` |
-| `generators/modular_kits_and_props/` | **64** | `generar_catalogo_modular_90_master_oficial.py`, `generar_bestiario_10_entidades_oficial.py`, `generar_lote1_props_maestros.py` |
-| `exporters/` | **9** | `exportar_90_activos_modulares_fbx.py`, `exportar_bestiario_fbx.py`, `exportar_20_armas_fbx.py` |
+| `generators/characters_and_rigs/` | **7** | `astra_blender_styling.py`, `buscar_rotacion_upright.py`, `generar_lote3_personajes.py` |
+| `generators/animations_and_ik/` | **7** | `diagnosticar_bones_blender.py`, `generar_animaciones_combate_y_transporte_oficial.py`, `generar_animaciones_locomocion_oficial.py` |
+| `generators/pbr_textures_and_benches/` | **13** | `componer_showcase_texturas.py`, `generar_material_test_bench_v5.py`, `generar_showcase_oxidados_y_lujo.py` |
+| `generators/modular_kits_and_props/` | **47** | `catalogo_modulares_kit1_industrial.py`, `catalogo_modulares_kit2_artdeco.py`, `catalogo_modulares_kit3_plasma.py` |
+| `exporters/` | **9** | `export_fixed_props.py`, `exportar_20_armas_fbx.py`, `exportar_30_peligros_fbx.py` |
 
-Lista completa de los 123 scripts con enlaces directos en [`docs/MCP_CATALOG.md`](docs/MCP_CATALOG.md#6-blender-procedural-lab--laboratorio-procedural-blender-52-lts-123-scripts-py).
+Lista completa de los 83 scripts canónicos con enlaces directos en [`docs/MCP_CATALOG.md`](docs/MCP_CATALOG.md).
 
 <!-- END_ALL_TOOLS_REFERENCE -->
 
@@ -336,15 +183,17 @@ Todos los servidores Python (`ianimation-3d` y `aoe-blender-mcp`) y Node.js (`ad
 {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}}
 ```
 
-### 5.2 Diagnóstico de Salud del Monorepo (`ianimation-3d` $\to$ `check_environment_health`)
+### 5.2 Diagnóstico de Salud del Monorepo (`ianimation-3d` $\to$ `monorepo_inspect`)
 ```json
 {
   "jsonrpc": "2.0",
   "id": 3,
   "method": "tools/call",
   "params": {
-    "name": "check_environment_health",
-    "arguments": {}
+    "name": "monorepo_inspect",
+    "arguments": {
+      "action": "health"
+    }
   }
 }
 ```
@@ -374,7 +223,7 @@ Todos los servidores Python (`ianimation-3d` y `aoe-blender-mcp`) y Node.js (`ad
   "id": 5,
   "method": "tools/call",
   "params": {
-    "name": "aoe_generate_macro_landscape",
+    "name": "aoe_generate_terrain",
     "arguments": {
       "name": "Sector7_Basin",
       "width": 128,
@@ -411,7 +260,7 @@ Todos los servidores Python (`ianimation-3d` y `aoe-blender-mcp`) y Node.js (`ad
 | :---: | :--- | :--- | :--- |
 | **`30010`** | HTTP / REST | UE5 Remote Control API | Spawning de actores, cámaras CineCamera y luces Lumen. |
 | **`30020`** | WebSocket | UE5 Remote Control WS | Eventos en tiempo real y sincronización de secuencias. |
-| **`9876`** | TCP JSON | AOE Blender MCP Addon | Puente interactivo de 22 tools (`execute_blender_code`, Hunyuan3D, Rodin, PolyHaven, Sketchfab). |
+| **`9876`** | TCP JSON | AOE Blender MCP Addon | Puente interactivo de Blender (`blender_live`, `blender_ai_3d_gen`, `blender_asset_library`). |
 | **`7331`** | HTTP | `stykanimate-mcp --transport http` | Endpoint opcional Streamable HTTP local protegido por origen. |
 | **`8888`** | WebSocket | UE5 WebRTC Pixel Streaming | Señalización de viewport 3D a 60 FPS hacia el frontend React. |
 | **`5173`** | HTTP / WS | Vite Dev Server | Desarrollo frontend React 18 + Three.js. |
@@ -434,14 +283,14 @@ IANIMATION/
 │   ├── ai/                             # Audio, Image-to-3D, Quad Remesher, PBR Baker, Auto-Rig, IK, SE(3)
 │   ├── blender/                        # BlenderAdapter (--factory-startup), rigging y studio_render.py
 │   ├── ue5/                            # Remote Control REST/WS, MockServer, Camera, Lighting, MRQ, Companion
-│   └── mcp/                            # FastMCPServer (JSON Schema), 12 tools y UnifiedAnimationRegistry
+│   └── mcp/                            # FastMCPServer (JSON Schema), 8 tools consolidadas y UnifiedAnimationRegistry
 ├── packages/
 │   ├── 3d-ai-engine/                   # Descriptor del núcleo 3D raíz
-│   ├── adobe-suite/                    # Motor #2 (adobe-animation-mcp — 38 tools MCP)
-│   ├── motion-vfx/                     # Motor #3 (after-effects-motion-engine — 72 tools MCP)
-│   ├── stick-animator/                 # Motor #4 (stykanimate-mcp — 26 tools MCP + códec Python)
-│   ├── asset-orchestration-engine/     # Motor #5 (aoe-blender-mcp — 26 tools MCP + AOE F1–F80 + UAF)
-│   ├── blender-procedural-lab/         # Motor #6 (123 generadores/exportadores Blender 5.2 + run_generator.py)
+│   ├── adobe-suite/                    # Motor #2 (adobe-animation-mcp — 8 tools MCP consolidadas)
+│   ├── motion-vfx/                     # Motor #3 (after-effects-motion-engine — 12 tools MCP consolidadas)
+│   ├── stick-animator/                 # Motor #4 (stykanimate-mcp — 6 tools MCP consolidadas + códec Python)
+│   ├── asset-orchestration-engine/     # Motor #5 (aoe-blender-mcp — 6 tools MCP consolidadas + AOE F1–F80 + UAF)
+│   ├── blender-procedural-lab/         # Motor #6 (83 generadores canónicos + 40 archivados + run_generator.py)
 │   └── INGESTION_MANIFEST.json         # Auditoría de migración (0 archivos corruptos)
 ├── docs/                               # ARCHITECTURE.md, MCP_CATALOG.md, TOOL_IMPROVEMENTS_AUDIT.md, WORKFLOW_RECIPES.md
 ├── scripts/                            # Pipelines de producción, showcase 6-motores y generate_mcp_catalog.py
@@ -458,10 +307,10 @@ IANIMATION/
 # 1. Diagnóstico completo del entorno (Python, Node, Blender 5.2, FFmpeg, puentes e integridad)
 C:\Python314\python.exe -m backend.main --mode health
 
-# 2. Arrancar servidores MCP JSON-RPC 2.0 en modo stdio
-C:\Python314\python.exe -m backend.main --mode stdio                              # ianimation-3d (12 tools)
-C:\Python314\python.exe packages\asset-orchestration-engine\mcp\server.py        # aoe-blender-mcp (26 tools)
-node packages\stick-animator\stykanimate-mcp\src\index.js                        # stykanimate-mcp (26 tools)
+# 2. Arrancar servidores MCP JSON-RPC 2.0 en modo stdio (40 tools consolidadas en total)
+C:\Python314\python.exe -m backend.main --mode stdio                              # ianimation-3d (8 tools)
+C:\Python314\python.exe packages\asset-orchestration-engine\mcp\server.py        # aoe-blender-mcp (6 tools)
+node packages\stick-animator\stykanimate-mcp\src\index.js                        # stykanimate-mcp (6 tools)
 
 # 3. Instalar dependencias Node en los paquetes JS/TS antes de ejecutarlos o compilarlos
 cd packages\adobe-suite; npm install; npm run build; npm test

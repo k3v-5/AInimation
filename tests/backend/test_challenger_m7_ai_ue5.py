@@ -759,8 +759,10 @@ class TestAdversarialFastMCPTools:
             "image_to_3d",
             "auto_rig",
             "extract_mocap",
-            "build_ue5_scene",
+            "build_scene",
             "render_video",
+            "execute_blender_generator",
+            "monorepo_inspect",
         ]
         for expected in expected_tools:
             assert expected in tools
@@ -769,7 +771,7 @@ class TestAdversarialFastMCPTools:
         with pytest.raises(KeyError, match="Tool 'unknown_tool' is not registered"):
             server.call_tool("unknown_tool")
 
-        # Test dual invocation of build_ue5_scene
+        # Test dual invocation of build_scene
         config_dict = {
             "level_name": "Stage_ParityTest",
             "mesh_path": "/Game/Imported/Mesh.Mesh",
@@ -777,7 +779,7 @@ class TestAdversarialFastMCPTools:
             "lighting_preset": "cyberpunk_neon",
         }
         res_direct: SceneBuildResult = mcp_build_ue5_scene(config_dict)
-        res_mcp: SceneBuildResult = server.call_tool("build_ue5_scene", scene_config=config_dict)
+        res_mcp: SceneBuildResult = server.call_tool("build_scene", scene_config=config_dict, engine="ue5")
 
         assert res_direct.success is True
         assert res_mcp.success is True

@@ -20,24 +20,24 @@ Motor industrial autónomo y determinista de **Orquestación de Activos 3D, Comp
 
 ---
 
-## 26 Herramientas MCP Verificadas (`aoe-blender-mcp` — Servidor JSON-RPC 2.0 `mcp/server.py`)
+## 6 Herramientas MCP Consolidadas (`aoe-blender-mcp` v2.0 — Servidor JSON-RPC 2.0 `mcp/server.py`)
 
-- **Escena y Viewport Live en Blender (5 tools)**: `execute_blender_code`, `get_scene_info`, `get_object_info`, `get_viewport_screenshot`, `set_texture`.
-- **Generación 3D Neural con Tencent Hunyuan3D (4 tools)**: `generate_hunyuan3d_model`, `get_hunyuan3d_status`, `poll_hunyuan_job_status`, `import_generated_asset_hunyuan`.
-- **Generación 3D Neural con Hyper3D Rodin (5 tools)**: `generate_hyper3d_model_via_text`, `generate_hyper3d_model_via_images`, `get_hyper3d_status`, `poll_rodin_job_status`, `import_generated_asset`.
-- **Catálogo PBR/HDRI PolyHaven (4 tools)**: `get_polyhaven_status`, `get_polyhaven_categories`, `search_polyhaven_assets`, `download_polyhaven_asset`.
-- **Repositorio 3D Sketchfab (4 tools)**: `get_sketchfab_status`, `search_sketchfab_models`, `get_sketchfab_model_preview`, `download_sketchfab_model`.
-- **Orquestación Headless Nativa AOE/UAF sin Blender GUI (4 tools)**: `aoe_generate_macro_landscape` (terreno `.r16` + erosión hidráulica/térmica + 5 weightmaps `.r8`), `aoe_generate_wfc_level` (nivel Sci-Fi WFC 2D + manifiesto UE5), `aoe_inspect_world_modules`, `aoe_check_blender_bridge`.
+1. **`blender_live`** (`action`: `bridge_health`, `scene_info`, `object_info`, `execute_code`, `viewport_screenshot`, `set_texture`) — Control en vivo sobre el socket TCP del addon Blender MCP (`localhost:9876`).
+2. **`blender_ai_3d_gen`** (`provider`: `hunyuan3d` | `rodin`; `action`: `status`, `generate`, `poll`, `import`, **`generate_and_import`**) — Generación 3D neural con ciclo atómico opcional de polling automático + importación directa a Blender.
+3. **`blender_asset_library`** (`source`: `polyhaven` | `sketchfab`; `action`: `status`, `categories`, `search`, `preview`, `download`) — Búsqueda, previsualización y descarga/importación CC0 HDRI, PBR y modelos 3D.
+4. **`aoe_generate_terrain`** — Generador offline headless UAF de macro-terrenos con erosión hidráulica/térmica, biomas Whittaker, 5 weightmaps `.r8` y heightmap binario 16-bit `.r16` para UE5.
+5. **`aoe_generate_wfc_level`** — Solver offline headless UAF 2D Wave Function Collapse para interiores modulares Sci-Fi exportando manifiesto JSON para UE5.
+6. **`aoe_inspect_modules`** — Inspección de los paquetes Python Core AOE (`F1–F80`) y Universal Asset Factory (`UAF-81.*`).
 
 ---
 
 ## Ejecución Rápida e Imports desde Python
 
 ```powershell
-# Arrancar servidor MCP JSON-RPC 2.0 sobre stdio (26 tools)
+# Arrancar servidor MCP JSON-RPC 2.0 sobre stdio (6 tools consolidadas)
 C:\Python314\python.exe packages\asset-orchestration-engine\mcp\server.py
 
-# Listar esquemas JSON de las 26 tools MCP
+# Listar esquemas JSON de las 6 tools consolidadas
 C:\Python314\python.exe packages\asset-orchestration-engine\mcp\server.py --list-tools
 ```
 

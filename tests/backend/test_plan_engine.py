@@ -99,7 +99,7 @@ def test_create_plan_structure() -> None:
         ("analyze_audio", PlanRiskLevel.LOW, False),
         ("image_to_3d", PlanRiskLevel.MEDIUM, True),
         ("auto_rig", PlanRiskLevel.LOW, False),
-        ("build_ue5_scene", PlanRiskLevel.LOW, False),
+        ("build_scene", PlanRiskLevel.LOW, False),
         ("render_video", PlanRiskLevel.HIGH, True),
     ]
 

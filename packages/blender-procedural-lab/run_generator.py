@@ -1,4 +1,4 @@
-"""Standardized headless CLI runner & cataloger for Blender 5.2 Procedural Lab (123 scripts).
+"""Standardized headless CLI runner & cataloger for Blender 5.2 Procedural Lab (canonical scripts).
 
 Provides safe path-confined discovery, syntax verification, and headless execution via:
     blender --factory-startup -b -P <script.py>
@@ -138,7 +138,7 @@ def run_generator(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="IANIMATION Blender 5.2 Procedural Lab Runner")
-    parser.add_argument("--list", action="store_true", help="List all 123 scripts by category")
+    parser.add_argument("--list", action="store_true", help="List all canonical active scripts by category")
     parser.add_argument("--category", type=str, default=None, help="Filter category substring")
     parser.add_argument("--script", type=str, default=None, help="Script name or relative path to execute")
     parser.add_argument("--output-dir", type=str, default=None, help="Output directory env override")

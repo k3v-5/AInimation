@@ -1,5 +1,13 @@
 /**
- * The server: tool registration, resources and the session it holds.
+ * Consolidated StykAnimate MCP Server (6 robust resource-oriented tools, zero legacy).
+ *
+ * Exposes:
+ *   1. styk_capabilities — Formats, Python codec status, and open projects
+ *   2. styk_project      — open, close, describe, validate, save, timeline, seek
+ *   3. styk_figure       — list, describe, add, duplicate, delete, transform
+ *   4. styk_pose         — evaluate, set, ik_move, ik_config, reset
+ *   5. styk_layer_style  — layer_list, layer_edit, style_set
+ *   6. styk_timeline     — keyframe_edit, keyframe_timing, undo, redo
  */
 import { McpServer, ResourceTemplate } from '@modelcontextprotocol/server';
 import { z } from 'zod/v4';
@@ -12,16 +20,17 @@ import { registerPoseTools } from './tools/pose.js';
 import { registerTimelineTools } from './tools/timeline.js';
 import { registerLayerTools } from './tools/layer.js';
 import { registerHistoryTools } from './tools/history.js';
-import { guard } from './errors.js';
+import { guard, ToolError } from './errors.js';
 
-const VERSION = '0.1.0';
+const VERSION = '2.0.0';
+
+const paramsField = z
+  .record(z.string(), z.unknown())
+  .optional()
+  .describe('Action-specific parameters validated strictly against the underlying StykAnimate schema.');
 
 /**
- * Build the MCP server.
- *
- * The session (the open projects and the Python codec) is created once and
- * shared, so it survives the per-request server instances the HTTP transport
- * builds.
+ * Build the consolidated MCP server.
  *
  * @param {object} [options]
  * @param {ProjectStore} [options.store] The session to work on.
@@ -31,44 +40,46 @@ export function createServer({ store, codec = null, log = () => {} } = {}) {
   if (!store) {
     throw new Error('createServer needs a session. Build one with createSession().');
   }
-  const server = new McpServer({ name: 'stykanimate', version: VERSION });
+  const server = new McpServer({ name: 'stykanimate-mcp', version: VERSION });
   const context = { store, codec, log };
-  // Every tool answers with a tool result rather than a protocol fault, so a
-  // mistake in a request comes back as something the model can read and fix.
-  const tools = {
+
+  // Collect all internal StykAnimate tool implementations without exposing fragmented legacy tools.
+  const internalRegistry = new Map();
+  const internalCollector = {
     registerTool(name, config, handler) {
-      return server.registerTool(name, config, (args, extra) => guard(() => handler(args, extra)));
+      internalRegistry.set(name, { config, handler });
     },
   };
 
-  registerCapabilityTools(tools, context);
-  registerProjectTools(tools, context);
-  registerFigureTools(tools, context);
-  registerPoseTools(tools, context);
-  registerTimelineTools(tools, context);
-  registerLayerTools(tools, context);
-  registerHistoryTools(tools, context);
-  registerResources(server, context);
+  registerProjectTools(internalCollector, context);
+  registerFigureTools(internalCollector, context);
+  registerPoseTools(internalCollector, context);
+  registerTimelineTools(internalCollector, context);
+  registerLayerTools(internalCollector, context);
+  registerHistoryTools(internalCollector, context);
 
-  return server;
-}
+  async function dispatchInternal(internalName, rawParams = {}, extra) {
+    const entry = internalRegistry.get(internalName);
+    if (!entry) {
+      throw new ToolError('INTERNAL_HANDLER_MISSING', `Internal handler '${internalName}' is not registered.`);
+    }
+    const schema = entry.config?.inputSchema;
+    const validated = schema && typeof schema.parse === 'function' ? schema.parse(rawParams ?? {}) : rawParams ?? {};
+    return entry.handler(validated, extra);
+  }
 
-/** Create the session the tools work on: open projects and the codec. */
-export function createSession({ pivot = true, log = () => {} } = {}) {
-  const codec = pivot ? new CodecService({ log }) : null;
-  const store = new ProjectStore({ codec });
-  return { store, codec };
-}
+  function registerGuarded(name, config, handler) {
+    return server.registerTool(name, config, (args, extra) => guard(() => handler(args, extra)));
+  }
 
-function registerCapabilityTools(server, { store, codec }) {
-  server.registerTool(
-    'capabilities',
+  // 1. styk_capabilities
+  registerGuarded(
+    'styk_capabilities',
     {
-      title: 'What this server can do',
+      title: 'Server capabilities & open projects',
       description:
-        'Report what this server supports: the file formats it can read and write, whether the Python codec for ' +
-        'Pivot files is available, and the projects that are currently open. ' +
-        'Call this first when you do not know what the project looks like yet.',
+        'Report supported animation formats (.styk, .stkz, .stykmov, .piv, .stk), Python Pivot codec availability, ' +
+        'and currently open projects. Call this first to inspect session readiness.',
       inputSchema: z.object({}),
       annotations: { readOnlyHint: true, idempotentHint: true },
     },
@@ -87,7 +98,7 @@ function registerCapabilityTools(server, { store, codec }) {
           {
             type: 'text',
             text:
-              `StykAnimate MCP ${VERSION}. Reads .styk, .stkz and .stykmov directly; ` +
+              `StykAnimate MCP ${VERSION} (6 consolidated tools). Reads .styk, .stkz and .stykmov directly; ` +
               `${codec ? 'reads and writes .piv and .stk through the bundled Python codec' : 'cannot read Pivot files in this build'}. ` +
               `Writes .styk, .stkz, .stykmov${codec ? ', .piv and .stk' : ''}. ` +
               `${projects.length} project(s) open.`,
@@ -100,9 +111,155 @@ function registerCapabilityTools(server, { store, codec }) {
           pivotCodec: Boolean(codec),
           pythonCodecRunning: Boolean(codec?.running),
           openProjects: projects,
-        },      };
+        },
+      };
     },
   );
+
+  // 2. styk_project
+  registerGuarded(
+    'styk_project',
+    {
+      title: 'Manage stick-figure projects',
+      description:
+        'Manage StykAnimate (.styk/.stkz/.stykmov) and Pivot (.piv/.stk) project lifecycle: open, close, describe, ' +
+        'validate, save, list timeline ticks, or seek the playhead.',
+      inputSchema: z.object({
+        action: z
+          .enum(['open', 'close', 'describe', 'validate', 'save', 'timeline', 'seek'])
+          .describe('Project lifecycle operation to run.'),
+        params: paramsField,
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+    },
+    async ({ action, params }, extra) => {
+      const map = {
+        open: 'project_open',
+        close: 'project_close',
+        describe: 'project_describe',
+        validate: 'project_validate',
+        save: 'project_save',
+        timeline: 'project_timeline',
+        seek: 'project_seek',
+      };
+      return dispatchInternal(map[action], params, extra);
+    },
+  );
+
+  // 3. styk_figure
+  registerGuarded(
+    'styk_figure',
+    {
+      title: 'Manage stick-figure instances',
+      description:
+        'List, describe joint hierarchies, instantiate, duplicate, delete, or transform (translate/rotate/scale/flip/align) ' +
+        'articulated stick-figure instances across keyframes.',
+      inputSchema: z.object({
+        action: z
+          .enum(['list', 'describe', 'add', 'duplicate', 'delete', 'transform'])
+          .describe('Figure management operation to run.'),
+        params: paramsField,
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+    },
+    async ({ action, params }, extra) => {
+      const map = {
+        list: 'figure_list',
+        describe: 'figure_describe',
+        add: 'figure_add',
+        duplicate: 'figure_duplicate',
+        delete: 'figure_delete',
+        transform: 'figure_transform',
+      };
+      return dispatchInternal(map[action], params, extra);
+    },
+  );
+
+  // 4. styk_pose
+  registerGuarded(
+    'styk_pose',
+    {
+      title: 'Evaluate and edit poses & IK',
+      description:
+        'Evaluate solved forward/inverse kinematics joint coordinates, set joint angles/lengths/root poses, move IK ' +
+        'end-effectors (hands/feet), configure IK pin/chain constraints, or reset figures to rest pose.',
+      inputSchema: z.object({
+        action: z
+          .enum(['evaluate', 'set', 'ik_move', 'ik_config', 'reset'])
+          .describe('Pose or inverse kinematics operation to run.'),
+        params: paramsField,
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+    },
+    async ({ action, params }, extra) => {
+      const map = {
+        evaluate: 'pose_evaluate',
+        set: 'pose_set',
+        ik_move: 'pose_ik_set',
+        ik_config: 'pose_set_ik',
+        reset: 'pose_reset',
+      };
+      return dispatchInternal(map[action], params, extra);
+    },
+  );
+
+  // 5. styk_layer_style
+  registerGuarded(
+    'styk_layer_style',
+    {
+      title: 'Manage layers and figure styling',
+      description:
+        'List z-ordered layers, create/rename/reorder/delete layers or move figures across layers, and update figure ' +
+        'or segment colors, opacity, and stroke thickness.',
+      inputSchema: z.object({
+        action: z
+          .enum(['layer_list', 'layer_edit', 'style_set'])
+          .describe('Layer or visual styling operation to run.'),
+        params: paramsField,
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+    },
+    async ({ action, params }, extra) => {
+      return dispatchInternal(action, params, extra);
+    },
+  );
+
+  // 6. styk_timeline
+  registerGuarded(
+    'styk_timeline',
+    {
+      title: 'Edit keyframes, timing, and undo/redo history',
+      description:
+        'Add/delete/duplicate/reorder animation keyframes, update keyframe tick durations, FPS, or canvas dimensions, ' +
+        'and undo or redo non-destructive project edits.',
+      inputSchema: z.object({
+        action: z
+          .enum(['keyframe_edit', 'keyframe_timing', 'undo', 'redo'])
+          .describe('Timeline or history operation to run.'),
+        params: paramsField,
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+    },
+    async ({ action, params }, extra) => {
+      const map = {
+        keyframe_edit: 'keyframe_edit',
+        keyframe_timing: 'keyframe_timing',
+        undo: 'history_undo',
+        redo: 'history_redo',
+      };
+      return dispatchInternal(map[action], params, extra);
+    },
+  );
+
+  registerResources(server, context);
+  return server;
+}
+
+/** Create the session the tools work on: open projects and the codec. */
+export function createSession({ pivot = true, log = () => {} } = {}) {
+  const codec = pivot ? new CodecService({ log }) : null;
+  const store = new ProjectStore({ codec });
+  return { store, codec };
 }
 
 function registerResources(server, { store }) {

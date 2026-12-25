@@ -1,8 +1,8 @@
 """
 FastMCP Package for IANIMATION.
 
-Provides atomic tools, unified monorepo gateway tools, Human-in-the-Loop plan engine,
-and MCP JSON-RPC 2.0 protocol server.
+Provides the 8 consolidated 3D/UE5/Blender production & monorepo gateway tools,
+Human-in-the-Loop plan engine, and MCP JSON-RPC 2.0 protocol server.
 """
 
 from backend.mcp.plan_engine import PlanEngine
@@ -18,6 +18,7 @@ from backend.mcp.tools import (
     extract_mocap,
     image_to_3d,
     list_monorepo_subsystems,
+    monorepo_inspect,
     render_video,
     search_monorepo_tools,
 )
@@ -48,6 +49,7 @@ __all__ = [
     "build_scene",
     "build_ue5_scene",
     "render_video",
+    "monorepo_inspect",
     "list_monorepo_subsystems",
     "search_monorepo_tools",
     "describe_monorepo_tool",

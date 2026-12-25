@@ -1,9 +1,9 @@
 """
-Atomic & Unified FastMCP Tool Implementations for IANIMATION.
+Consolidated FastMCP Tool Implementations for IANIMATION.
 
-Exposes the 6 core 3D/UE5/Blender production tools plus 6 unified monorepo gateway
-tools (12 total on ``unified_mcp_server``) with 100% strict typing, boundary validation,
-telemetry emission, and dual invocation parity (Python + MCP JSON-RPC 2.0).
+Exposes the 8 consolidated 3D/UE5/Blender production & monorepo gateway tools
+with 100% strict typing, boundary validation, telemetry emission, and dual invocation
+parity (Python + MCP JSON-RPC 2.0).
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ import shutil
 import socket
 import subprocess
 import sys
-from typing import Dict, List, Optional, Union
+from typing import Dict, List, Literal, Optional, Union
 
 from backend.ai.audio import analyze_audio as ai_analyze_audio
 from backend.ai.auto_rig import auto_rig as ai_auto_rig
@@ -263,7 +263,7 @@ def extract_mocap(
 
 def build_scene(
     scene_config: Union[SceneConfig, SceneConfigDict],
-    engine: str = "ue5",
+    engine: Literal["ue5", "blender"] = "ue5",
 ) -> SceneBuildResult:
     """
     Assemble a 3D scene (Unreal Engine 5 Level Sequence or headless Blender .blend) with lighting and camera.
@@ -299,7 +299,7 @@ def render_video(
     resolution: str = "1920x1080",
     warmup_frames: int = 15,
     anti_aliasing_samples: int = 8,
-    engine: str = "auto",
+    engine: Literal["auto", "ue5", "blender"] = "auto",
 ) -> RenderResult:
     """
     Render final cinematic video or still from Level Sequence (UE5 MRQ) or Blender scene.
@@ -507,50 +507,118 @@ def check_environment_health() -> EnvironmentHealthReport:
     )
 
 
+def monorepo_inspect(
+    action: Literal["health", "subsystems", "search", "describe"] = "health",
+    query: str = "",
+    domain: Optional[str] = None,
+    tool_name: Optional[str] = None,
+    include_details: bool = True,
+) -> Union[
+    EnvironmentHealthReport,
+    MonorepoIntegrityReport,
+    MonorepoToolSearchResult,
+    MCPToolDetail,
+]:
+    """
+    Inspect the unified 6-engine monorepo: runtime/bridge health, subsystems integrity, tool search, or full tool schema.
+
+    Args:
+        action: Inspection mode ('health', 'subsystems', 'search', or 'describe').
+        query: Keyword filter used when action='search' (empty lists all registered tools).
+        domain: Optional domain or subsystem ID filter used when action='search'.
+        tool_name: Exact MCP tool name required when action='describe'.
+        include_details: Include per-package integrity details when action='subsystems'.
+
+    Returns:
+        Typed Pydantic v2 report matching the selected inspection action.
+    """
+    clean_action = _validate_non_empty_str(action, "action").lower()
+    if clean_action == "health":
+        return check_environment_health()
+    if clean_action == "subsystems":
+        return list_monorepo_subsystems(include_details=include_details)
+    if clean_action == "search":
+        return search_monorepo_tools(query=query, domain=domain)
+    if clean_action == "describe":
+        if not tool_name:
+            raise ValueError("tool_name is required when action='describe'")
+        return describe_monorepo_tool(tool_name)
+    raise ValueError(
+        f"Unsupported monorepo_inspect action '{action}'. "
+        "Choose from: 'health', 'subsystems', 'search', 'describe'."
+    )
+
+
 def execute_blender_generator(
-    script_name: str,
+    action: Literal["run", "dry_run", "list"] = "run",
+    script_name: Optional[str] = None,
+    category: Optional[str] = None,
     output_dir: Optional[str] = None,
     extra_args: Optional[List[str]] = None,
-    dry_run: bool = False,
     timeout_seconds: int = 300,
 ) -> BlenderGeneratorResult:
     """
-    Validate or execute any of the 123 procedural Blender scripts in ``packages/blender-procedural-lab/``.
+    List, dry-run validate, or execute canonical procedural Blender scripts in ``packages/blender-procedural-lab/``.
 
     Enforces strict path confinement inside ``packages/blender-procedural-lab/`` and always
     runs Blender with ``--factory-startup -b -P`` plus portable ``IANIMATION_OUT_DIR`` env.
 
     Args:
-        script_name: Script filename (e.g. 'generar_material_test_bench_v5.py') or relative path.
+        action: Operation mode: 'list' available canonical scripts, 'dry_run' syntax/command check, or 'run' in headless Blender.
+        script_name: Script filename (e.g. 'generar_material_test_bench_v5.py') or relative path (required for 'run' and 'dry_run').
+        category: Optional substring filter on relative script path when action='list'.
         output_dir: Optional workspace-confined output directory override.
         extra_args: Optional CLI arguments forwarded to the Blender script after ``--``.
-        dry_run: When True, validates Python syntax and returns exact command without launching Blender.
         timeout_seconds: Maximum execution time in seconds (5..1800).
 
     Returns:
-        BlenderGeneratorResult with status, command, syntax check, and captured output tails.
+        BlenderGeneratorResult with status, available_scripts (for 'list'), command, syntax check, and captured output tails.
     """
-    clean_script = _validate_non_empty_str(script_name, "script_name")
+    clean_action = _validate_non_empty_str(action, "action").lower()
+    if clean_action not in ("run", "dry_run", "list"):
+        raise ValueError(f"Unsupported action '{action}'. Choose from: 'run', 'dry_run', 'list'.")
     if not (5 <= int(timeout_seconds) <= 1800):
         raise ValueError(f"timeout_seconds must be between 5 and 1800, got {timeout_seconds}")
 
     registry = get_unified_registry()
-    confined_out: Optional[str] = None
-    if output_dir is not None:
-        clean_out = _validate_non_empty_str(output_dir, "output_dir")
-        confined_out = str(_confine_to_root(registry.root, clean_out))
-
     lab_runner_dir = _confine_to_root(registry.root, "packages/blender-procedural-lab")
     if str(lab_runner_dir) not in sys.path:
         sys.path.insert(0, str(lab_runner_dir))
 
     import run_generator as bpl_runner  # type: ignore[import-not-found]
 
+    if clean_action == "list":
+        by_cat = bpl_runner.discover_scripts(category)
+        scripts = [
+            f"{cat}/{sp.name}"
+            for cat, paths in by_cat.items()
+            for sp in paths
+        ]
+        return BlenderGeneratorResult(
+            status="listed",
+            script_name=category or "*",
+            script_path=str(lab_runner_dir),
+            output_dir="",
+            command=[],
+            syntax_valid=True,
+            returncode=0,
+            available_scripts=scripts,
+        )
+
+    if not script_name:
+        raise ValueError(f"script_name is required when action='{clean_action}'")
+    clean_script = _validate_non_empty_str(script_name, "script_name")
+
+    confined_out: Optional[str] = None
+    if output_dir is not None:
+        clean_out = _validate_non_empty_str(output_dir, "output_dir")
+        confined_out = str(_confine_to_root(registry.root, clean_out))
+
     raw_res = bpl_runner.run_generator(
         script_name=clean_script,
         output_dir=confined_out,
         extra_args=extra_args,
-        dry_run=dry_run,
+        dry_run=(clean_action == "dry_run"),
         timeout_seconds=timeout_seconds,
     )
     return BlenderGeneratorResult(
