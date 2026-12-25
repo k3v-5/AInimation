@@ -1,4 +1,4 @@
-# `@ianimation/asset-orchestration-engine` (`aoe-blender-mcp` / AOE + UAF v1.0.0)
+# `@ianimation/asset-orchestration-engine` (`aoe-blender-mcp` / AOE + UAF v2.0.0)
 
 Motor industrial autónomo y determinista de **Orquestación de Activos 3D, Compilación de Intenciones, Universal Asset Factory (UAF), Diseño de Niveles Procedurales (WFC 2D/3D), Terrenos Macro con Erosión Hidráulica (`.r16`), IA Cognitiva GOAP para NPCs y Puente Blender MCP** (Hunyuan3D, Hyper3D Rodin, PolyHaven, Sketchfab).
 
@@ -12,7 +12,7 @@ Motor industrial autónomo y determinista de **Orquestación de Activos 3D, Comp
 | :--- | :--- |
 | [`src/`](src/) | **Core AOE (Fases F1–F80)**: `ProductionOrchestrator` (19 etapas), compilador determinista de intenciones a mallas/PBR, optimizador de estrategia/polígonos, crítico visual/geométrico y auto-reparación booleana/manifold. |
 | [`src/uaf/`](src/uaf/) | **Universal Asset Factory (UAF-81.0 a UAF-81.92)**: `procedural_level` (WFC 2D/3D, Lock-and-Key, Mission DAG, AI Pacing Director), `macro_landscape` (erosión hidráulica/térmica, biomas Whittaker, splines, `.r16` 16-bit para UE5), `multi_agent_npc` (GOAP $A^*$, tácticas de escuadrón Bounding Overwatch/Flanking, StateTree UE5), `character_assembly`, `modular_world` y `natural_ecosystem`. |
-| [`mcp/blender/`](mcp/blender/) | Addon y servidor socket **Blender MCP** ([`blender_mcp_addon.py`](mcp/blender/blender_mcp_addon.py)) + **22 esquemas JSON Schema** ([`mcp/blender/schemas/`](mcp/blender/schemas/)) para control live de Blender, Hunyuan3D, Hyper3D Rodin, PolyHaven y Sketchfab. |
+| [`mcp/`](mcp/) | Servidor MCP JSON-RPC 2.0 consolidado ([`mcp/server.py`](mcp/server.py), **6 tools MCP**) + addon socket **Blender MCP** ([`mcp/blender/blender_mcp_addon.py`](mcp/blender/blender_mcp_addon.py)) para control live de Blender, Hunyuan3D, Hyper3D Rodin, PolyHaven y Sketchfab. |
 | [`scripts/`](scripts/) | Generadores 3D standalone en Blender, diagnósticos de topología y runners de producción. |
 | [`ue5_plugin/`](ue5_plugin/) | Plugin e ingestión portable desacoplada para Unreal Engine 5 (`UAF-81.89`). |
 | [`docs/`](docs/) | **110+ documentos y especificaciones**: [`INDICE-CONOCIMIENTO.md`](docs/INDICE-CONOCIMIENTO.md), [`AI-AGENT-OPERATIONAL-GUIDE.md`](docs/AI-AGENT-OPERATIONAL-GUIDE.md), [`UAF-NEXTGEN-ARCHITECTURE-GUIDE.md`](docs/UAF-NEXTGEN-ARCHITECTURE-GUIDE.md), [`UE5-PORTABLE-WORKFLOW-GUIDE.md`](docs/UE5-PORTABLE-WORKFLOW-GUIDE.md) y [`DARX-PRODUCTION-CASE-STUDY.md`](docs/DARX-PRODUCTION-CASE-STUDY.md). |

@@ -1,24 +1,34 @@
-# `@ianimation/adobe-suite` (`adobe-animation-mcp`)
+# `@ianimation/adobe-suite` (`adobe-animation-mcp` v5.0.0)
 
-Servidor MCP especializado en **animación 2D de personajes, rigging `.psd` para Adobe Character Animator, vectores para Adobe Illustrator, voz neural HD con cálculo de visemas/lip-sync, escenografía 2.5D en After Effects y bocetado Grease Pencil en Blender**.
+Servidor MCP consolidado (**8 herramientas MCP, 100% Zero-Any, cero `--legacy-tools`**) especializado en **animación 2D de personajes, rigging `.psd` para Adobe Character Animator, vectores para Adobe Illustrator, voz neural HD con cálculo de visemas/lip-sync y escenografía 2.5D en After Effects**.
 
-> Migrado de `E:\Disco F\Dev\AdobeEngineSuit` aplicando filtro binario estricto contra corrupción heredada en disco (cero archivos en blanco/nulos). Ver [`../INGESTION_MANIFEST.json`](../INGESTION_MANIFEST.json).
+> Migrado de `E:\Disco F\Dev\AdobeEngineSuit` aplicando filtro binario estricto contra corrupción heredada en disco (cero archivos en blanco/nulos) y consolidado en v5.0.0 eliminando los duplicados heredados `blender_*` (delegados a `ianimation-3d` y `aoe-blender-mcp`). Ver [`../INGESTION_MANIFEST.json`](../INGESTION_MANIFEST.json).
 
 ---
 
-## Inventario Real Verificado en Disco
+## 8 Herramientas MCP Consolidadas (`src/tools/consolidatedTools.ts`)
 
-- **Punto de entrada activo**: [`src/index.ts`](src/index.ts)
-- **38 Herramientas MCP verificadas** distribuidas en 6 módulos activos:
-  - [`src/tools/characterTools.ts`](src/tools/characterTools.ts) (**12 tools**): `ch_scaffold_puppet`, `ch_scaffold_multi_angle_puppet`, `ch_scaffold_walk_puppet`, `ch_slice_artwork_to_puppet`, `ch_add_puppet_triggers_and_physics`, `ch_audit_puppet_deep`, `ch_auto_repair_puppet`, `ch_prepare_recording_take`, `ch_validate_puppet`, `ch_launch_character_animator`, `ch_inspect_environment`, `ch_get_roadmap_status`.
-  - [`src/tools/afterEffectsTools.ts`](src/tools/afterEffectsTools.ts) (**7 tools**): `ae_execute_jsx`, `ae_import_puppet_scene`, `ae_render_comp`, `ae_generate_scene_manifest`, `ae_setup_25d_stage`, `ae_apply_animation_expressions`, `ae_batch_render_queue`.
-  - [`src/tools/illustratorTools.ts`](src/tools/illustratorTools.ts) (**6 tools**): `ai_execute_jsx`, `ai_create_document`, `ai_trace_and_clean_sketch`, `ai_auto_rig_slice`, `ai_apply_color_palette`, `ai_export_character_package`.
-  - [`src/tools/audioTools.ts`](src/tools/audioTools.ts) (**5 tools**): `audio_generate_speech`, `audio_calculate_viseme_cues`, `audio_generate_expressive_speech`, `audio_export_lip_sync_markers`, `audio_list_available_voices`.
-  - [`src/tools/blenderTools.ts`](src/tools/blenderTools.ts) (**5 tools**): `blender_execute_script`, `blender_render_frame`, `blender_scaffold_3d_room`, `blender_render_parallax_passes`, `blender_grease_pencil_sketch`.
-  - [`src/tools/pipelineTools.ts`](src/tools/pipelineTools.ts) (**3 tools**): `render_preview_frame_to_base64`, `pipeline_create_talking_character`, `pipeline_render_social_clip`.
+- **Punto de entrada activo**: [`src/index.ts`](src/index.ts) (JSON-RPC 2.0 sobre `stdio`, v5.0.0)
+
+| # | Herramienta MCP | Discriminador (`enum`) | Capacidades Cubiertas |
+| :---: | :--- | :--- | :--- |
+| 1 | `adobe_puppet_build` | `mode`: `standard` \| `multi_angle` \| `walk` \| `from_artwork` \| `add_triggers_physics` | Rigging headless `.psd` con `+Head`, 14 visemas, Head Turner 3/5 ángulos, Walk rig, rebanado desde arte 2D, disparadores emocionales y física `Dangle`/`Draggable`/`Fixed`. |
+| 2 | `adobe_puppet_doctor` | `action`: `audit` \| `validate` \| `repair` | Auditoría profunda 0–100, validación contra reglas de Character Animator y auto-reparación de etiquetas de independencia y física. |
+| 3 | `adobe_puppet_session` | `action`: `prepare_take` \| `launch` | Empaquetado completo de toma de grabación (WAV 48kHz, visemas JSON, trigger sheet, AE JSX) o lanzamiento de Character Animator. |
+| 4 | `adobe_illustrator` | `action`: `create_document` \| `trace_sketch` \| `auto_rig_slice` \| `apply_palette` \| `export_package` \| `execute_jsx` | Automatización vectorial en Adobe Illustrator: mesas de trabajo, Image Trace, rebanado espacial de capas, paletas y exportación `.ai`/`.svg`. |
+| 5 | `adobe_voice_lipsync` | `action`: `synthesize_speech` \| `calculate_visemes` \| `export_markers` \| `list_voices` | Síntesis de voz WAV 48kHz 16-bit PCM (estándar o neural expresiva), cálculo de fonemas/visemas y marcadores `.jsx`/`.json`/`.csv`. |
+| 6 | `adobe_25d_stage` | `action`: `generate_manifest` \| `setup_stage` \| `apply_expression` \| `import_puppet` \| `render_comp` \| `batch_render` \| `execute_jsx` | Escenarios 2.5D con cámara parallax en After Effects, expresiones squash/stretch y rebote por audio, e invocación `aerender`. |
+| 7 | `adobe_pipeline_produce` | `pipeline`: `talking_character` \| `social_clip` | Pipelines autónomos de un clic: personaje parlante completo (`.psd` + WAV 48kHz + cues) o cápsula social 9:16 / 16:9. |
+| 8 | `adobe_diagnostics` | `action`: `environment` \| `roadmap` \| `preview_base64` | Detección de apps Adobe instaladas, estado del roadmap y codificación de frames renderizados en Base64 PNG/JPEG para inspección visual. |
+
+---
+
+## Arquitectura Interna y Utilidades
+
 - **12 Motores Core en TypeScript (`src/core/`) + `edge_synth.py`**:
   `AdobeDetector.ts`, `BlenderEngine.ts`, `CharacterAnimatorDeepEngine.ts`, `NeuralSpeechEngine.ts`, `PhaseTracker.ts`, `PipelineManager.ts`, `PuppetBuilder.ts`, `SceneManifestBuilder.ts`, `VbsRunner.ts`, `VectorCelShadowBoundaryGenerator.ts`, `VisemeDrawer.ts`, `WavGenerator.ts`.
-- **Utilidades Python/JS adicionales**: 55 archivos intactos en [`legacy/`](legacy/), 11 scripts intactos en [`scripts/`](scripts/) (ej. `slice_cybergirl.py`, `neural_smart_slicer.py`), 8 suites Vitest + 16 fixtures PNG en [`tests/`](tests/), y documentación de diseño en [`docs/`](docs/).
+- **Handlers internos respaldados**: [`src/tools/`](src/tools/) (`characterTools.ts`, `illustratorTools.ts`, `audioTools.ts`, `afterEffectsTools.ts`, `pipelineTools.ts`), orquestados exclusivamente a través de [`src/tools/consolidatedTools.ts`](src/tools/consolidatedTools.ts).
+- **Utilidades Python/JS y tests**: [`legacy/`](legacy/), [`scripts/`](scripts/), [`tests/`](tests/) (8 suites Vitest + 16 fixtures PNG) y documentación de diseño en [`docs/`](docs/).
 
 ---
 

@@ -13,7 +13,7 @@ Paquete descriptor del núcleo Python + Tauri/React alojado en la raíz de este 
 | **Cinemática & Rigging 3D** | [`backend/ai/`](../../backend/ai/) | `auto_rig.py`, `advanced_kinematics.py` (Two-Bone IK), `character_dynamics.py` (Twist bones + Verlet), `modular_articulation.py` (Isometría rígida $SE(3)$). |
 | **Adaptador Blender 5.2 LTS** | [`backend/blender/`](../../backend/blender/) | Ejecución headless (`E:\Blender\blender.exe --factory-startup -b -P ...`), `adapter.py`, `rigging.py`, `live_bridge.py` y scripts en `backend/blender/scripts/`. |
 | **Adaptador Unreal Engine 5** | [`backend/ue5/`](../../backend/ue5/) | Clientes REST/WebSocket Remote Control API (`client.py`), `mock_server.py` (puertos 30010/30020), `camera.py`, `lighting.py`, `materials.py`, `mrq.py` y `companion.py`. |
-| **Servidor FastMCP & Registro** | [`backend/mcp/`](../../backend/mcp/) | `server.py`, `tools.py`, `plan_engine.py` (HITL 6 pasos) y `unified_registry.py` (gateway de descubrimiento de los 5 subsistemas). |
+| **Servidor FastMCP & Registro** | [`backend/mcp/`](../../backend/mcp/) | `server.py`, `tools.py`, `plan_engine.py` (HITL 5 pasos) y `unified_registry.py` (gateway de descubrimiento de los 6 subsistemas y 40 tools consolidadas). |
 | **Pipelines de Producción** | [`scripts/`](../../scripts/) | Pipelines maestros verificados, incluido [`build_clean_watertight_ragdoll.py`](../../scripts/build_clean_watertight_ragdoll.py) (muñeco bombero 1.80m watertight con hacha 3D rígida). |
 | **Desktop App UI** | [`src/`](../../src/) y [`src-tauri/`](../../src-tauri/) | Interfaz React 18 + Three.js (`Viewport3D`, `Timeline`, `MediaDropzone`, `CopilotChat`) + runtime Rust Tauri v2. |
 
